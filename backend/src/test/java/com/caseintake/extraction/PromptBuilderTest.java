@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PromptBuilderTest {
     private static final String NONCE = "n0nce7f3a";
@@ -106,10 +109,21 @@ class PromptBuilderTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
-    @Test
-    void blankNonceIsRejected() {
-        assertThatThrownBy(() -> builder(TestCatalogs.base()).extract("DX", new DocumentText("x"), " "))
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"", " ", "abc1234", "abc_12345", "abc12345>", "abc 12345", "ab-c12345"})
+    void nonceMustBeAtLeastEightAsciiLettersOrDigits(String nonce) {
+        PromptBuilder b = builder(TestCatalogs.base());
+        assertThatThrownBy(() -> b.extract("DX", new DocumentText("x"), nonce))
                 .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> b.verify("DX", new DocumentText("x"), nonce, draft()))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void eightCharacterAlphanumericNonceIsAccepted() {
+        assertThat(builder(TestCatalogs.base()).extract("DX", new DocumentText("x"), "Ab3dE6g8").user())
+                .contains("<document_Ab3dE6g8>");
     }
 
     @Test
