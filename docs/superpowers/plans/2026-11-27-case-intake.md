@@ -350,7 +350,7 @@ Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out
 
 ### Task 18 (stretch): Stretch documents
 
-- [ ] Record S01, S02, S04 live (S03 → `unsupported_format` automatically); `/score`; review outputs by hand; note them in `NOTES.md`. Commit and push.
+- [x] Record S01, S02, S04 live (S03 → `unsupported_format` automatically); `/score`; review outputs by hand; note them in `NOTES.md`. Commit and push.
 
 ### Task 19 (stretch): Review actions
 

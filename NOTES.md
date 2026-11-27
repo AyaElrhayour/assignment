@@ -160,6 +160,41 @@ Where I am unsure:
 In the first recording round this document came out with no case at all, because the model returned the case list
 as malformed JSON text that the parser read as empty. See the choices below for the fix.
 
+## Stretch documents
+
+S01, S02 and S04 went through the same pipeline (one live round, `fixtures/S0*/`). S03 is an image-only PDF with no
+`.txt`, so it is written as `unsupported_format` with no cases and is never sent to the model. There are no answers
+for these, and `tools/check.py` only checks grounding for answered documents, so I checked them the same way it
+does: all 49 quotes match the text at their offsets, and every case holds every catalog field. Replay reproduces
+all twelve output files.
+
+- **S01**, a German pharmacy email about Mrs E.W., 81, on digoxin 0.25 mg oral since 5 January 2026, with nausea,
+  dizziness and bradycardia (heart rate 41).
+  - The start date comes from the narrative, not from the 12.01.2026 line of the dispensing record.
+  - Onset 2026-02-13 is computed ("for three days" before 16 February), so it is low.
+  - Seriousness is unknown: "digoxin was stopped in hospital" does not clearly say she was admitted.
+  - Reporter pharmacist, Germany.
+  - Unsure: whether the answer expects the dose in mcg (the dispensing record says 250 MCG); and the reaction terms
+    (medium).
+- **S02**, a hospital letter about the same patient: digoxin toxicity, admitted 16 February, 48 hours on the
+  cardiac ward, fully recovered.
+  - The reaction is the diagnosis "digoxin toxicity" (medium).
+  - Hospitalisation is deduced from the ward stay, so it is medium.
+  - Onset "approximately 13 February" is low.
+- **S04**, a Spanish dental surgeon about A.S., 54, on amoxicillin 500 mg oral after a tooth extraction on 11 May
+  2026, with a rash from 14 May, recovered.
+  - Reporter `other_hcp`.
+  - Concomitant drugs `[]` ("She takes no regular medication"); cetirizine and clindamycin were given after the
+    reaction.
+  - Seriousness unknown: "not admitted" is not a statement that the reaction was not serious.
+  - Unsure: the reaction is `["rash"]` at high, while the clinician describes a "confluent erythematous
+    maculopapular rash". If the answer expects "maculopapular rash", that is the most expensive possible error in
+    the stretch set.
+
+S01 and S02 describe the same case (same patient, drug, dates and place, reported first by the pharmacy and then by
+the hospital). Neither document says it repeats the other, so neither carries `possible_duplicate`. Listing them in
+`out/duplicates.json` is the duplicates stretch item, not done yet.
+
 ## How it works
 
 For each document, the pipeline:
@@ -293,8 +328,8 @@ highlighted text.
 
 ## What is missing
 
-- **Stretch items are not done:** the stretch documents S01, S02 and S04 (S03 is in `out/` as `unsupported_format`
-  because it has no text), review actions, click-to-select with keyboard navigation, and duplicate detection.
+- **Stretch items not done:** review actions, click-to-select with keyboard navigation, and duplicate detection
+  (S01 and S02 are the pair; see above). The stretch documents are done.
 - **The UI is read-only.** Controls are typed so editing can be added without a redesign, but nothing is saved.
 - **No screen recording.**
 - **The build needs a full JDK.** On a machine whose default `java` is a runtime without `javac`, set `JAVA_HOME`
