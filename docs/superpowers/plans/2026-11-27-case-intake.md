@@ -191,8 +191,8 @@ out/  fixtures/  replay.sh  run-pipeline.sh  start.sh  README.md  NOTES.md
 
 **Interfaces:** `final class VerdictMerger { static RawExtraction merge(RawExtraction draft, Verification v); }`
 
-- [ ] **Step 1: Failing tests:** `confirm` keeps the field; `lower_confidence` to `low` sets low, to `high` on a `medium` draft keeps medium (never raises); `to_unknown` → status unknown, note = verifier reason; `to_conflict` → status conflict, note lists candidates; `correct` replaces value and quotes, confidence = `min(verdict, draft)`; `not_a_case` removes the case, and if no case remains `noCaseReason` = the verifier's reason; missing verdict for a field = `confirm`; verdict for a field not in the draft ignored; verifier document flags are unioned.
-- [ ] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): conservative verdict merger`.
+- [x] **Step 1: Failing tests:** `confirm` keeps the field; `lower_confidence` to `low` sets low, to `high` on a `medium` draft keeps medium (never raises); `to_unknown` → status unknown, note = verifier reason; `to_conflict` → status conflict, note lists candidates; `correct` replaces value and quotes, confidence = `min(verdict, draft)`; `not_a_case` removes the case, and if no case remains `noCaseReason` = the verifier's reason; missing verdict for a field = `confirm`; verdict for a field not in the draft ignored; verifier document flags are unioned.
+- [x] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): conservative verdict merger`.
 
 ### Task 8: Post-processor (validation, grounding, injection guard, coupling)
 
