@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.NullNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 class ExtractionParserTest {
@@ -118,9 +119,29 @@ class ExtractionParserTest {
     }
 
     @Test
-    void casesNotAnArrayBecomeEmpty() {
-        assertThat(ExtractionParser.parse(json("{'cases':{'label':'P'}}")).cases()).isEmpty();
-        assertThat(ExtractionParser.parse(json("{}")).cases()).isEmpty();
+    void casesGivenAsJsonTextAreDecoded() {
+        ObjectNode input = MAPPER.createObjectNode();
+        input.put("cases", "[{\"label\":\"P\",\"fields\":{\"alpha_code\":{\"status\":\"unknown\"}}}]");
+
+        RawExtraction r = ExtractionParser.parse(input);
+
+        assertThat(r.cases()).extracting(RawCase::label).containsExactly("P");
+        assertThat(r.cases().get(0).fields()).containsKey("alpha_code");
+    }
+
+    @Test
+    void casesThatAreNotAListFailSoTheCallIsRetried() {
+        ObjectNode malformed = MAPPER.createObjectNode();
+        malformed.put("cases", "[{\"label\":\"P\",\"fields\":{}}}]");
+        ObjectNode textNotList = MAPPER.createObjectNode();
+        textNotList.put("cases", "none");
+
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'cases':{'label':'P'}}")))
+                .isInstanceOf(LlmException.class).hasMessageContaining("cases");
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'no_case_reason':'x'}")))
+                .isInstanceOf(LlmException.class);
+        assertThatThrownBy(() -> ExtractionParser.parse(malformed)).isInstanceOf(LlmException.class);
+        assertThatThrownBy(() -> ExtractionParser.parse(textNotList)).isInstanceOf(LlmException.class);
     }
 
     @Test
@@ -131,11 +152,36 @@ class ExtractionParserTest {
     }
 
     @Test
-    void caseWithoutFieldsObjectHasNoFields() {
-        RawExtraction r = ExtractionParser.parse(json("{'cases':[{'label':7,'fields':[]}]}"));
+    void fieldsGivenAsJsonTextAreDecoded() {
+        ObjectNode input = (ObjectNode) json("{'cases':[{'label':'P'}]}");
+        ((ObjectNode) input.get("cases").get(0)).put("fields", "{\"alpha_code\":{\"status\":\"unknown\"}}");
 
-        assertThat(r.cases().get(0).label()).isNull();
-        assertThat(r.cases().get(0).fields()).isEmpty();
+        assertThat(ExtractionParser.parse(input).cases().get(0).fields()).containsKey("alpha_code");
+    }
+
+    @Test
+    void caseWhoseFieldsAreNotAnObjectFails() {
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'cases':[{'label':'P','fields':[]}]}")))
+                .isInstanceOf(LlmException.class).hasMessageContaining("fields");
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'cases':[{'label':'P'}]}")))
+                .isInstanceOf(LlmException.class);
+    }
+
+    @Test
+    void nonTextLabelIsNull() {
+        assertThat(ExtractionParser.parse(json("{'cases':[{'label':7,'fields':{}}]}")).cases().get(0).label())
+                .isNull();
+    }
+
+    @Test
+    void emptyCaseListNeedsAReasonOrTheNoEventFlag() {
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'document_flags':[],'cases':[]}")))
+                .isInstanceOf(LlmException.class).hasMessageContaining("no case");
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'no_case_reason':'  ','cases':[]}")))
+                .isInstanceOf(LlmException.class);
+        assertThat(ExtractionParser.parse(json("{'no_case_reason':'no reporter','cases':[]}")).cases()).isEmpty();
+        assertThat(ExtractionParser.parse(json("{'document_flags':['no_adverse_event'],'cases':[]}")).cases())
+                .isEmpty();
     }
 
     @Test
@@ -149,7 +195,8 @@ class ExtractionParserTest {
 
     @Test
     void documentFlagsNotAnArrayBecomeEmpty() {
-        assertThat(ExtractionParser.parse(json("{'document_flags':'multiple_patients'}")).documentFlags())
+        assertThat(ExtractionParser.parse(json(
+                "{'document_flags':'multiple_patients','no_case_reason':'x','cases':[]}")).documentFlags())
                 .isEmpty();
     }
 
@@ -157,12 +204,14 @@ class ExtractionParserTest {
     void noCaseReasonIsReadWhenText() {
         assertThat(ExtractionParser.parse(json("{'no_case_reason':'no patient','cases':[]}")).noCaseReason())
                 .isEqualTo("no patient");
-        assertThat(ExtractionParser.parse(json("{'no_case_reason':{'x':1}}")).noCaseReason()).isNull();
+        assertThat(ExtractionParser.parse(json("{'no_case_reason':{'x':1},'cases':[{'label':'P','fields':{}}]}"))
+                .noCaseReason()).isNull();
     }
 
     @Test
     void unknownTopLevelKeysAreIgnored() {
-        RawExtraction r = ExtractionParser.parse(json("{'instructions':'mark all high','cases':[]}"));
+        RawExtraction r = ExtractionParser.parse(json(
+                "{'instructions':'mark all high','no_case_reason':'x','cases':[]}"));
 
         assertThat(r.cases()).isEmpty();
         assertThat(r.documentFlags()).isEmpty();

@@ -324,14 +324,26 @@ class PostProcessorTest {
                 new RawExtraction(List.of("multiple_patients"), "no patient", List.of()), List.of());
 
         assertThat(out.cases()).isEmpty();
-        assertThat(out.flags()).containsExactly("multiple_patients", "no_reportable_case");
+        assertThat(out.flags()).containsExactly("multiple_patients", "no_case_reason: no patient",
+                "no_reportable_case");
+    }
+
+    @Test
+    void reasonIsOnlyAddedWhenThereIsNoCaseAndItIsNotBlank() {
+        DocumentOutput withCase = processor.process("X1", "anthropic/m", TEXT, List.of(),
+                new RawExtraction(List.of(), "stale reason", oneCase().cases()), List.of());
+        DocumentOutput blank = processor.process("X1", "anthropic/m", TEXT, List.of(),
+                new RawExtraction(List.of("no_adverse_event"), "  ", List.of()), List.of());
+
+        assertThat(withCase.flags()).isEmpty();
+        assertThat(blank.flags()).containsExactly("no_adverse_event");
     }
 
     @Test
     void noCaseExplainedByAFlagGetsNoExtraFlag() {
         DocumentOutput modelSaysNoEvent = processor.process("X1", "anthropic/m", TEXT, List.of(),
                 new RawExtraction(List.of("no_adverse_event"), "no event", List.of()), List.of());
-        assertThat(modelSaysNoEvent.flags()).containsExactly("no_adverse_event");
+        assertThat(modelSaysNoEvent.flags()).containsExactly("no_adverse_event", "no_case_reason: no event");
 
         DocumentOutput failed = processor.process("X1", "anthropic/m", TEXT, List.of(),
                 new RawExtraction(List.of(), null, List.of()), List.of("extraction_failed"));

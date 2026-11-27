@@ -7,6 +7,7 @@ import com.caseintake.llm.LlmException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.NullNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.junit.jupiter.api.Test;
 
 class VerificationParserTest {
@@ -103,9 +104,28 @@ class VerificationParserTest {
     }
 
     @Test
-    void casesNotAnArrayBecomeEmptyAndNonObjectCasesAreDropped() {
-        assertThat(VerificationParser.parse(json("{'cases':'none'}")).cases()).isEmpty();
+    void casesThatAreNotAListFailAndNonObjectCasesAreDropped() {
+        assertThatThrownBy(() -> VerificationParser.parse(json("{'cases':'none'}"))).isInstanceOf(LlmException.class);
+        assertThatThrownBy(() -> VerificationParser.parse(json("{'document_flags':[]}")))
+                .isInstanceOf(LlmException.class);
         assertThat(VerificationParser.parse(json("{'cases':[3,'x']}")).cases()).isEmpty();
+    }
+
+    @Test
+    void casesAndFieldsGivenAsJsonTextAreDecoded() {
+        ObjectNode input = MAPPER.createObjectNode();
+        input.put("cases", "[{\"case_index\":0,\"verdict\":\"case_ok\","
+                + "\"fields\":\"{\\\"alpha_code\\\":{\\\"verdict\\\":\\\"confirm\\\"}}\"}]");
+
+        Verification v = VerificationParser.parse(input);
+
+        assertThat(v.cases().get(0).fields().get("alpha_code").verdict()).isEqualTo("confirm");
+    }
+
+    @Test
+    void caseWhoseFieldsAreNotAnObjectFails() {
+        assertThatThrownBy(() -> VerificationParser.parse(json(
+                "{'cases':[{'case_index':0,'verdict':'case_ok','fields':[]}]}"))).isInstanceOf(LlmException.class);
     }
 
     @Test

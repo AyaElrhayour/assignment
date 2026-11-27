@@ -1,27 +1,57 @@
 package com.caseintake.extraction;
 
 import com.caseintake.llm.LlmException;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class ExtractionParser {
+    static final String NO_EVENT_FLAG = "no_adverse_event";
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private ExtractionParser() {}
 
     public static RawExtraction parse(JsonNode toolInput) {
         requireObject(toolInput, ToolSchemaBuilder.EXTRACTION_TOOL);
         List<RawCase> cases = new ArrayList<>();
-        for (JsonNode c : array(toolInput.get("cases"))) {
+        for (JsonNode c : container(toolInput.get("cases"), JsonNode::isArray, "cases")) {
             if (c.isObject()) {
-                cases.add(new RawCase(text(c.get("label")), fields(c.get("fields"), ExtractionParser::field)));
+                JsonNode fields = container(c.get("fields"), JsonNode::isObject, "case fields");
+                cases.add(new RawCase(text(c.get("label")), fields(fields, ExtractionParser::field)));
             }
         }
-        return new RawExtraction(documentFlags(toolInput), text(toolInput.get("no_case_reason")), cases);
+        List<String> flags = documentFlags(toolInput);
+        String reason = text(toolInput.get("no_case_reason"));
+        if (cases.isEmpty() && !flags.contains(NO_EVENT_FLAG) && (reason == null || reason.isBlank())) {
+            throw new LlmException("no case and no reason given for it");
+        }
+        return new RawExtraction(flags, reason, cases);
+    }
+
+    /**
+     * A container of the wrong JSON type fails the call so it is retried, instead of reading as empty: an empty
+     * case list would otherwise pass as a confident "no case". A container sent as JSON text is decoded first.
+     */
+    static JsonNode container(JsonNode node, Predicate<JsonNode> expected, String what) {
+        JsonNode n = node;
+        if (n != null && n.isTextual()) {
+            try {
+                n = MAPPER.readTree(n.asText());
+            } catch (JsonProcessingException e) {
+                throw new LlmException(what + " is text that is not valid JSON");
+            }
+        }
+        if (n == null || !expected.test(n)) {
+            throw new LlmException(what + " missing or of the wrong type");
+        }
+        return n;
     }
 
     private static RawField field(JsonNode f) {

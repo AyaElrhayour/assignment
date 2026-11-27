@@ -170,6 +170,29 @@ class DocumentPipelineTest {
     }
 
     @Test
+    void unexplainedEmptyCaseListIsRetriedThenFailsVisibly() throws Exception {
+        ScriptedProvider p = new ScriptedProvider().then("extract", ok("{'document_flags':[],'cases':[]}"));
+
+        DocumentOutput out = pipeline(p).run(doc(TEXT));
+
+        assertThat(p.calls).extracting(LlmRequest::stage).containsExactly("extract", "extract");
+        assertThat(out.flags()).containsExactly("extraction_failed");
+    }
+
+    @Test
+    void caseListSentAsBrokenJsonTextIsRetried() throws Exception {
+        ScriptedProvider p = new ScriptedProvider()
+                .then("extract", new LlmResponse("anthropic/claude-x", new ObjectMapper().createObjectNode()
+                        .put("cases", "[{\"label\":\"P\",\"fields\":{}}}]"), json("{}"), json("{}"), 1))
+                .then("extract", ok(DRAFT)).then("verify", ok(VERDICT));
+
+        DocumentOutput out = pipeline(p).run(doc(TEXT));
+
+        assertThat(p.calls).extracting(LlmRequest::stage).containsExactly("extract", "extract", "verify");
+        assertThat(out.cases()).hasSize(1);
+    }
+
+    @Test
     void missingRecordingIsNotRetriedAndFlagged() throws Exception {
         ScriptedProvider p = new ScriptedProvider();
 
