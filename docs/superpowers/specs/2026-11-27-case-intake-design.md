@@ -129,6 +129,12 @@ pipeline mode so no server starts. (Builder picks the exact mechanism.)
      "only supported by text that looks like an instruction to automated systems";
    - `extracted` must have value + confidence + ≥1 provenance; `conflict`/`unknown` carry no value.
    - `string_list` with value `[]` is allowed (e.g. "no other medicines"), but still needs a quote.
+   - **Co-cited coupling (my call, keeps the code free of field ids):** fields in the same case whose quotes
+     overlap the same text span are treated as coupled (e.g. a quantity and its unit both quoted from
+     "500 mg"). If one coupled field is downgraded to `unknown`/`conflict`, the others are downgraded too, with
+     a note. The checker scores dose value + unit as a group where a half-filled pair is wrong; this rule
+     prevents that without naming fields. The prompt carries a general rule: "a quantity and its unit are
+     extracted together from the same quote, or both left unknown."
 7. **Write** `out/<id>.json`: `document_id`, `catalog_version`, `model` (`anthropic/<model>`), `flags`,
    `cases` with `case_index`, `label`, `fields`. Deterministic serialisation (stable key order = catalog
    order, sorted flags) so replay diffs are clean.
@@ -190,7 +196,8 @@ pipeline mode so no server starts. (Builder picks the exact mechanism.)
 ## 6. Stretch (my proposed order, after core is done)
 1. Stretch documents S01, S02, S04 through the same pipeline; S03 → `unsupported_format` (image-only, no
    `.txt` to cite; vision is possible with Claude but provenance cannot be checked). 10 pts.
-2. Duplicates: code-level candidate pairs (same initials/age/sex/drug/onset), confirmed by a small model call
+2. Duplicates: code-level candidate pairs by generic comparison of every extracted catalog field across
+   cases (similarity score over all fields that are extracted in both; no field named in code), confirmed by a small model call
    with both extractions; `out/duplicates.json`; side-by-side compare view in UI. Expected pair S01+S02; S04 vs
    D01 must not pair. 5 pts. Must also be replayable.
 3. Review actions PATCH + progress. 10 pts.
