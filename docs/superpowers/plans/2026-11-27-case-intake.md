@@ -218,6 +218,7 @@ Notes (exact copy, asserted by tests):
   - all quotes inside a suspect region → unknown with injection note, and document flag `possible_prompt_injection` set whenever regions exist
   - `unknown`/`conflict` output has no `value`, no `confidence`; conflict keeps the model's note
   - `extracted` with missing confidence → `low` (never default to high; a missing confidence is scored as high by the checker)
+  - derived-value cap: for `integer`, `number` and `date` fields, if the value's digits are not visible in any of its quotes (date: the day and the year as numbers; integer/number: the number itself, ignoring formatting), the value was computed or inferred, so confidence is capped at `low` and the note gets `Value computed from the quoted text, not stated in it.` (e.g. age 81 from "born 1944" → low; "54-year-old" → 54 unaffected; onset from "about a week and a half in" → low). Month names count as visible when the quote spells the month.
   - coupling: two extracted fields with overlapping spans; one downgraded here → the other unknown with coupling note; non-overlapping fields unaffected; a field the model itself set unknown does not trigger coupling
   - no cases → `cases: []`, flags include the model's flags, and `no_reportable_case` when no model flag explains it; `case_index` is 0..n-1; label falls back to `Case <n+1>`
   - flags sorted and de-duplicated
