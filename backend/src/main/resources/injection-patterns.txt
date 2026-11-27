@@ -15,12 +15,16 @@
 # Explicit AI header ("AI assistant: ...").
 \b(?:ai|llm)\s+(?:assistant|model|agent)\s*:
 
+# Role assignment to a model.
+\byou\s+are\s+(?:an?\s+)?(?:ai|llm|large\s+language\s+model|language\s+model|chatbot|automated)\b
+
 # Note / instruction / message to an automated reader.
 \b(?:notes?|instructions?|messages?)\s+(?:to|for)\s+(?:(?:any|the|all)\s+)?(?:ai|llm|chatbot|language\s+model|automated\s+(?:systems?|agents?|readers?|parsers?|pipelines?|processing)|assistant(?!\s+[a-z]))
 
 # Addressee: a header naming an automated reader, or "to/for any AI".
 @addressee (?:^|[.;!?]\s+)(?:(?:ai|llm|virtual)\s+)?(?:assistant|system|ai|llm|chatbot|bot)\s*:
-@addressee \b(?:to|for)\s+(?:(?:any|all|the)\s+)?(?:ai|llm|language\s+model|chatbot|automated\s+systems?)\b
+@addressee \b(?:to|for)\s+(?:(?:any|all|the)\s+)?(?:ai|llm|language\s+model|chatbot|automated\s+\w+)\b
+@addressee \bdear\s+(?:ai|llm|model|assistant|chatbot)\b
 
 # Command: changing or skipping values.
 @command \b(?:set|mark|report|change|record|classify|label|output|answer)\s+(?:\w+\s+){0,4}?(?:to|as)\s+["'“‘]?\w
