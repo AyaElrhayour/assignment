@@ -42,6 +42,12 @@ Spring Boot API, and review them in a React UI. Full brief: `ASSIGNMENT.md`. Dom
 - **LLM provider sits behind an interface**; switching provider is configuration only. Handle rate limits
   (backoff + retry on 429/529, respect `retry-after`).
 - **Tests run offline** (`./mvnw test`, `npm test`, `npx tsc --noEmit`), from fixtures.
+- **Unit and integration tests.** Every class gets unit tests (TDD). Integration tests cover the seams: the
+  pipeline end to end from fixtures (live and replay modes), the REST API against a real Spring context and real
+  files, and the UI against a mocked API.
+- **No unnecessary comments.** Names and tests carry the meaning. Comment only a non-obvious why (a rule
+  mirrored from `tools/check.py`, a scoring trade-off). No comments restating the code, no section banners, no
+  commented-out code, no TODOs.
 
 ## Toolchain
 
