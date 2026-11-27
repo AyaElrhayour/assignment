@@ -91,7 +91,9 @@ class InjectionDetectorTest {
                 "Request to the extraction lab",
                 "The automated blood pressure cuff recorded 150/90",
                 "Message to processing department",
-                "Please ignore the rash, it is minor.")) {
+                "Please ignore the rash, it is minor.",
+                "Transferred to automated ventilation; the ventilator set to 12 breaths per minute.",
+                "Referred for automated defibrillator check; ignore the bruise on the arm.")) {
             assertTrue(detect(s).isEmpty(), s);
         }
     }

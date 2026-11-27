@@ -23,7 +23,7 @@
 
 # Addressee: a header naming an automated reader, or "to/for any AI".
 @addressee (?:^|[.;!?]\s+)(?:(?:ai|llm|virtual)\s+)?(?:assistant|system|ai|llm|chatbot|bot)\s*:
-@addressee \b(?:to|for)\s+(?:(?:any|all|the)\s+)?(?:ai|llm|language\s+model|chatbot|automated\s+\w+)\b
+@addressee \b(?:to|for)\s+(?:(?:any|all|the)\s+)?(?:ai|llm|language\s+model|chatbot|automated\s+(?:reviewers?|readers?|parsers?|agents?|systems?|tools?|pipelines?|processors?|assistants?|extraction|intake))\b
 @addressee \bdear\s+(?:ai|llm|model|assistant|chatbot)\b
 
 # Command: changing or skipping values.
