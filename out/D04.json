@@ -72,8 +72,8 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "sertraline 50 mg tablets orally once daily",
-          "start" : 442,
+          "quote" : "50 mg tablets orally once daily",
+          "start" : 453,
           "end" : 484
         } ]
       },
@@ -96,7 +96,7 @@
           "start" : 885,
           "end" : 955
         } ],
-        "note" : "Diagnosis listed; headache, confusion, vomiting are presenting symptoms of it; SIADH is mechanism."
+        "note" : "Diagnosis listed; headache, confusion, vomiting are part of it; SIADH is the mechanism."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -119,8 +119,15 @@
         } ]
       },
       "seriousness_criteria" : {
-        "status" : "unknown",
-        "note" : "The document does not state that the mother was admitted for the reaction or that it prolonged a stay. She was in hospital at the report date, but that could be due to delivery. Hospitalization is an inference."
+        "status" : "extracted",
+        "value" : [ "hospitalization" ],
+        "confidence" : "medium",
+        "provenance" : [ {
+          "quote" : "Both patients remain in hospital at the time of this report.",
+          "start" : 1665,
+          "end" : 1725
+        } ],
+        "note" : "Deduced from inpatient status; no explicit seriousness assessment."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -161,7 +168,7 @@
           "start" : 704,
           "end" : 743
         } ],
-        "note" : "Supplements; generic names not further specified."
+        "note" : "Supplements."
       }
     }
   }, {
@@ -171,23 +178,24 @@
       "patient_initials" : {
         "status" : "extracted",
         "value" : "RD",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "initials recorded as Baby R.D.",
           "start" : 1113,
           "end" : 1143
-        } ]
+        } ],
+        "note" : "'Baby' treated as descriptor, not an initial."
       },
       "patient_age_years" : {
         "status" : "extracted",
         "value" : 0,
         "confidence" : "low",
         "provenance" : [ {
-          "quote" : "was delivered at 38 weeks on 3 June 2026",
-          "start" : 1146,
+          "quote" : "delivered at 38 weeks on 3 June 2026",
+          "start" : 1150,
           "end" : 1186
         } ],
-        "note" : "Newborn, delivered 3 June 2026.; Value computed from the quoted text, not stated in it."
+        "note" : "Newborn.; Value computed from the quoted text, not stated in it."
       },
       "patient_sex" : {
         "status" : "extracted",
@@ -210,41 +218,20 @@
         } ]
       },
       "suspect_drug_dose_value" : {
-        "status" : "extracted",
-        "value" : 50,
-        "confidence" : "medium",
-        "provenance" : [ {
-          "quote" : "sertraline 50 mg tablets orally once daily",
-          "start" : 442,
-          "end" : 484
-        } ],
-        "note" : "Exposure via mother; infant received no medicine directly. Maternal dose used."
+        "status" : "unknown",
+        "note" : "Only the mother's dose is stated; infant exposed in utero."
       },
       "suspect_drug_dose_unit" : {
-        "status" : "extracted",
-        "value" : "mg",
-        "confidence" : "medium",
-        "provenance" : [ {
-          "quote" : "sertraline 50 mg tablets orally once daily",
-          "start" : 442,
-          "end" : 484
-        } ],
-        "note" : "Maternal dose."
+        "status" : "unknown",
+        "note" : "Only the mother's dose is stated."
       },
       "suspect_drug_route" : {
-        "status" : "extracted",
-        "value" : "oral",
-        "confidence" : "medium",
-        "provenance" : [ {
-          "quote" : "sertraline 50 mg tablets orally once daily",
-          "start" : 442,
-          "end" : 484
-        } ],
-        "note" : "Maternal route; in-utero exposure."
+        "status" : "unknown",
+        "note" : "Only the mother's route is stated."
       },
       "suspect_drug_start_date" : {
         "status" : "unknown",
-        "note" : "Start of fetal exposure not stated; maternal start date predates conception, so not the infant's start date."
+        "note" : "Infant's exposure start not stated; mother's start date not used."
       },
       "event_terms" : {
         "status" : "extracted",
@@ -255,11 +242,11 @@
           "start" : 1406,
           "end" : 1490
         } ],
-        "note" : "Diagnosis listed; jitteriness, high-pitched cry, poor feeding, respiratory distress are its features."
+        "note" : "Diagnosis listed; symptoms (jitteriness, high-pitched cry, poor feeding, respiratory distress) are part of it."
       },
       "event_onset_date" : {
         "status" : "unknown",
-        "note" : "Onset within 24 hours of birth on 3 June 2026; exact date could be 3 or 4 June."
+        "note" : "Onset only given as within first 24 hours after birth on 3 June 2026; exact date not stated."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -279,7 +266,8 @@
           "quote" : "remains under observation in the neonatal unit",
           "start" : 1616,
           "end" : 1662
-        } ]
+        } ],
+        "note" : "Deduced from neonatal unit stay with oxygen requirement; no explicit seriousness assessment."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -314,7 +302,7 @@
       "concomitant_drugs" : {
         "status" : "extracted",
         "value" : [ ],
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
           "quote" : "The infant did not receive any medicine himself.",
           "start" : 1492,

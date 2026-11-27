@@ -56,9 +56,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day",
+          "quote" : "Ibuprofen 400 mg tablets",
           "start" : 355,
-          "end" : 418
+          "end" : 379
         } ]
       },
       "suspect_drug_route" : {
@@ -74,22 +74,24 @@
       "suspect_drug_start_date" : {
         "status" : "extracted",
         "value" : "2026-04-03",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Treatment started: 03/04/2026",
           "start" : 471,
           "end" : 500
-        } ]
+        } ],
+        "note" : "Day/month order resolved by other dates in same format (29/04/2026); both parts of this date are 12 or less, so medium."
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "upper gastrointestinal bleed", "duodenal ulcer" ],
+        "value" : [ "duodenal ulcer haemorrhage" ],
         "confidence" : "medium",
         "provenance" : [ {
           "quote" : "an upper gastrointestinal bleed from a duodenal ulcer was confirmed by endoscopy",
           "start" : 666,
           "end" : 746
-        } ]
+        } ],
+        "note" : "Diagnosis given as upper GI bleed from duodenal ulcer; combined into one term. Black stools and faintness are part of the bleed."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -99,7 +101,8 @@
           "quote" : "On 28/04/2026 the patient passed black tarry stools",
           "start" : 541,
           "end" : 592
-        } ]
+        } ],
+        "note" : "Day 28 shows DD/MM order."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -114,12 +117,13 @@
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "hospitalization" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "was admitted for three nights",
           "start" : 841,
           "end" : 870
-        } ]
+        } ],
+        "note" : "Deduced from admission; no explicit seriousness assessment (only causality)."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -149,7 +153,8 @@
           "quote" : "Stockport, Greater Manchester, United Kingdom",
           "start" : 84,
           "end" : 129
-        } ]
+        } ],
+        "note" : "Inferred from reporter's practice location."
       },
       "concomitant_drugs" : {
         "status" : "extracted",

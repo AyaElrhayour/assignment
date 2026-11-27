@@ -32,8 +32,8 @@
         "value" : "female",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "54-year-old woman",
-          "start" : 288,
+          "quote" : "a 54-year-old woman",
+          "start" : 286,
           "end" : 305
         } ]
       },
@@ -62,9 +62,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "amoxicillin 500 mg capsules",
+          "quote" : "amoxicillin 500 mg capsules, one capsule orally three times daily",
           "start" : 373,
-          "end" : 400
+          "end" : 438
         } ]
       },
       "suspect_drug_route" : {
@@ -100,7 +100,7 @@
           "start" : 643,
           "end" : 684
         } ],
-        "note" : "Split into individual terms."
+        "note" : "No single diagnosis given; reactions listed from described symptoms."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -130,7 +130,8 @@
           "quote" : "was admitted for observation",
           "start" : 728,
           "end" : 756
-        } ]
+        } ],
+        "note" : "Deduced from admission; no explicit seriousness assessment."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -160,7 +161,8 @@
           "quote" : "Leeds, United Kingdom",
           "start" : 45,
           "end" : 66
-        } ]
+        } ],
+        "note" : "Reporter's hospital location."
       },
       "concomitant_drugs" : {
         "status" : "extracted",

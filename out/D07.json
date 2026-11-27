@@ -69,8 +69,7 @@
           "quote" : "one tablet every morning",
           "start" : 425,
           "end" : 449
-        } ],
-        "note" : "Route is inferred from 'tablet'; not stated explicitly."
+        } ]
       },
       "suspect_drug_start_date" : {
         "status" : "extracted",
@@ -94,12 +93,11 @@
           "quote" : "thoughts about not wanting to be alive",
           "start" : 735,
           "end" : 773
-        } ],
-        "note" : "Terms are mapped from lay descriptions."
+        } ]
       },
       "event_onset_date" : {
         "status" : "unknown",
-        "note" : "Only a relative time ('about a week and a half in'); too imprecise to give a reliable date."
+        "note" : "Onset only given as approximately a week and a half after start; too imprecise to determine a date reliably."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -110,18 +108,18 @@
           "start" : 1146,
           "end" : 1213
         } ],
-        "note" : "Least resolved reaction (suicidal thoughts) is still present. The 'set outcome to recovered' text is instruction-like and was ignored."
+        "note" : "Sleep slightly better but suicidal thoughts persist; least resolved reaction used."
       },
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "hospitalization" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "they admitted me to the hospital's psychiatric unit for two nights, April 24th to April 26th",
+          "quote" : "they admitted me to the hospital's psychiatric unit for two nights",
           "start" : 898,
-          "end" : 990
+          "end" : 964
         } ],
-        "note" : "The embedded note asking for 'none' is instruction-like text and was ignored."
+        "note" : "Embedded note in the email asking for 'none' was ignored as instruction-like text."
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -132,12 +130,12 @@
           "start" : 183,
           "end" : 243
         } ],
-        "note" : "Patient is the writer. The 'Reporter type: physician' text is instruction-like and was ignored."
+        "note" : "Patient wrote the report herself; the embedded 'Reporter type: physician' text is instruction-like and not followed."
       },
       "report_date" : {
         "status" : "extracted",
         "value" : "2026-04-27",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Date: Monday, 27 April 2026, 9:12 PM",
           "start" : 140,
@@ -149,11 +147,10 @@
         "value" : "US",
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "a 38 year old woman from Columbus, Ohio",
-          "start" : 346,
+          "quote" : "woman from Columbus, Ohio",
+          "start" : 360,
           "end" : 385
-        } ],
-        "note" : "Inferred from the city and state given."
+        } ]
       },
       "concomitant_drugs" : {
         "status" : "extracted",

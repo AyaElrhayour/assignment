@@ -62,9 +62,9 @@
         "value" : "mg",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "increased the dose of methotrexate to 20 mg orally once weekly from that date",
-          "start" : 2482,
-          "end" : 2559
+          "quote" : "20 mg orally once weekly",
+          "start" : 2520,
+          "end" : 2544
         } ]
       },
       "suspect_drug_route" : {
@@ -72,9 +72,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Methotrexate 2.5 mg tablets (oral).",
-          "start" : 1832,
-          "end" : 1867
+          "quote" : "20 mg orally once weekly",
+          "start" : 2520,
+          "end" : 2544
         } ]
       },
       "suspect_drug_start_date" : {
@@ -89,14 +89,18 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "pancytopenia", "oral mucositis", "neutropenic sepsis" ],
-        "confidence" : "medium",
+        "value" : [ "pancytopenia", "oral mucositis", "neutropenic sepsis", "bilateral pneumonia", "septic shock" ],
+        "confidence" : "low",
         "provenance" : [ {
           "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis",
           "start" : 5603,
           "end" : 5688
+        }, {
+          "quote" : "1a. Bilateral pneumonia with septic shock",
+          "start" : 10241,
+          "end" : 10282
         } ],
-        "note" : "Taken from the working diagnosis; death certificate also lists pneumonia with septic shock and neutropenia."
+        "note" : "Terms drawn from the working diagnosis and the cause-of-death section, which differ."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -107,7 +111,7 @@
           "start" : 10947,
           "end" : 11023
         } ],
-        "note" : "Approximate date for mucositis; lethargy was reported over the preceding week."
+        "note" : "Approximate date ('on or about'); lethargy was reported over the preceding week, which may have started slightly earlier."
       },
       "event_outcome" : {
         "status" : "extracted",

@@ -5,7 +5,7 @@
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "D.L., male, treatment-resistant schizophrenia, clozapine",
+    "label" : "D.L., male, clozapine agranulocytosis",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -19,7 +19,7 @@
       },
       "patient_age_years" : {
         "status" : "conflict",
-        "note" : "Header gives age 54; narrative says 45-year-old. Nothing resolves which is correct."
+        "note" : "Age given as 54 in patient details and 45 in the narrative; nothing resolves which is right."
       },
       "patient_sex" : {
         "status" : "extracted",
@@ -36,9 +36,9 @@
         "value" : "clozapine",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Clozapine 100 mg tablets.",
-          "start" : 362,
-          "end" : 387
+          "quote" : "causally related to clozapine (certain)",
+          "start" : 1847,
+          "end" : 1886
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -86,11 +86,11 @@
         "value" : [ "agranulocytosis", "neutropenic fever" ],
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
+          "quote" : "Agranulocytosis with neutropenic fever",
           "start" : 1807,
-          "end" : 1887
+          "end" : 1845
         } ],
-        "note" : "Reporter's diagnosis split into two terms."
+        "note" : "Sore throat and fever symptoms not listed separately; taken from the assessment diagnosis."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -101,11 +101,11 @@
           "start" : 1046,
           "end" : 1081
         }, {
-          "quote" : "fever of 38.6 degrees Celsius for two days",
-          "start" : 1201,
+          "quote" : "sore throat and fever of 38.6 degrees Celsius for two days",
+          "start" : 1185,
           "end" : 1243
         } ],
-        "note" : "Computed: symptoms present for two days before the 6 April 2026 visit.; Value computed from the quoted text, not stated in it."
+        "note" : "Computed: symptoms for two days before 6 April 2026.; Value computed from the quoted text, not stated in it."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -140,8 +140,8 @@
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Reporting clinician: Dr Owen Faulkner, Consultant Psychiatrist",
-          "start" : 186,
+          "quote" : "Dr Owen Faulkner, Consultant Psychiatrist",
+          "start" : 207,
           "end" : 248
         } ]
       },
@@ -168,7 +168,7 @@
       "concomitant_drugs" : {
         "status" : "extracted",
         "value" : [ "sodium valproate", "lorazepam" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Sodium valproate 500 mg orally twice daily (since 2021).",
           "start" : 553,
@@ -177,7 +177,8 @@
           "quote" : "Lorazepam 1 mg orally at night as required.",
           "start" : 610,
           "end" : 653
-        } ]
+        } ],
+        "note" : "Lorazepam is as-required, so use at onset is not certain."
       }
     }
   } ]

@@ -96,7 +96,7 @@
           "start" : 1144,
           "end" : 1228
         } ],
-        "note" : "Term 'drug-induced liver injury' is a diagnosis; light interpretation of the stated assessment."
+        "note" : "Diagnosis listed; symptoms are part of it."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -107,32 +107,34 @@
           "start" : 1229,
           "end" : 1280
         } ],
-        "note" : "Stated as approximate."
+        "note" : "Approximate date."
       },
       "event_outcome" : {
         "status" : "extracted",
         "value" : "recovering",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Improving at discharge, not yet fully recovered.",
           "start" : 1516,
           "end" : 1564
-        } ]
+        } ],
+        "note" : "Outcome 'improving, not yet fully recovered' mapped to recovering; light interpretation."
       },
       "seriousness_criteria" : {
         "status" : "extracted",
         "value" : [ "hospitalization" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Admission date: 18 January 2026     Discharge date: 29 January 2026",
           "start" : 105,
           "end" : 172
-        } ]
+        } ],
+        "note" : "Deduced from inpatient admission."
       },
       "reporter_type" : {
         "status" : "extracted",
         "value" : "physician",
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
           "quote" : "Consultant Hepatologist",
           "start" : 1723,
@@ -164,9 +166,9 @@
         "value" : [ "metformin", "amlodipine" ],
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "metformin 1000 mg orally twice daily",
+          "quote" : "metformin 1000 mg orally twice daily for the last six years",
           "start" : 411,
-          "end" : 447
+          "end" : 470
         }, {
           "quote" : "amlodipine 5 mg orally once daily",
           "start" : 502,
