@@ -92,21 +92,22 @@
         "value" : [ "drug-induced liver injury" ],
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "Acute drug-induced liver injury, hepatocellular pattern",
+          "quote" : "Acute drug-induced liver injury, hepatocellular pattern, attributed to atorvastatin.",
           "start" : 1144,
-          "end" : 1199
-        } ]
+          "end" : 1228
+        } ],
+        "note" : "Term 'drug-induced liver injury' is a diagnosis; light interpretation of the stated assessment."
       },
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-01-04",
-        "confidence" : "low",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Onset of symptoms was approximately 4 January 2026.",
           "start" : 1229,
           "end" : 1280
         } ],
-        "note" : "Onset is stated as approximate ('approximately 4 January 2026'), so confidence should be low."
+        "note" : "Stated as approximate."
       },
       "event_outcome" : {
         "status" : "extracted",

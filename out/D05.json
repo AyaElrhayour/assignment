@@ -5,7 +5,7 @@
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "D.L., male, age 54 or 45 (conflicting)",
+    "label" : "D.L., male, treatment-resistant schizophrenia, clozapine",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
@@ -19,7 +19,7 @@
       },
       "patient_age_years" : {
         "status" : "conflict",
-        "note" : "Patient details state 'Age: 54' while the narrative states 'This 45-year-old gentleman'; nothing resolves which is correct."
+        "note" : "Header gives age 54; narrative says 45-year-old. Nothing resolves which is correct."
       },
       "patient_sex" : {
         "status" : "extracted",
@@ -36,9 +36,9 @@
         "value" : "clozapine",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Clozapine 100 mg tablets",
+          "quote" : "Clozapine 100 mg tablets.",
           "start" : 362,
-          "end" : 386
+          "end" : 387
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -66,9 +66,9 @@
         "value" : "oral",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "300 mg orally once daily",
+          "quote" : "300 mg orally once daily at night",
           "start" : 401,
-          "end" : 425
+          "end" : 434
         } ]
       },
       "suspect_drug_start_date" : {
@@ -84,12 +84,13 @@
       "event_terms" : {
         "status" : "extracted",
         "value" : [ "agranulocytosis", "neutropenic fever" ],
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
           "start" : 1807,
           "end" : 1887
-        } ]
+        } ],
+        "note" : "Reporter's diagnosis split into two terms."
       },
       "event_onset_date" : {
         "status" : "extracted",
@@ -100,11 +101,11 @@
           "start" : 1046,
           "end" : 1081
         }, {
-          "quote" : "The patient reported a sore throat and fever of 38.6 degrees Celsius for two days.",
-          "start" : 1162,
-          "end" : 1244
+          "quote" : "fever of 38.6 degrees Celsius for two days",
+          "start" : 1201,
+          "end" : 1243
         } ],
-        "note" : "Computed: symptoms for two days before 6 April 2026 visit.; Value computed from the quoted text, not stated in it."
+        "note" : "Computed: symptoms present for two days before the 6 April 2026 visit.; Value computed from the quoted text, not stated in it."
       },
       "event_outcome" : {
         "status" : "extracted",
@@ -139,8 +140,8 @@
         "value" : "physician",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Dr Owen Faulkner, Consultant Psychiatrist",
-          "start" : 207,
+          "quote" : "Reporting clinician: Dr Owen Faulkner, Consultant Psychiatrist",
+          "start" : 186,
           "end" : 248
         } ]
       },

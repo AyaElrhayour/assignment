@@ -2,6 +2,6 @@
   "document_id" : "D06",
   "catalog_version" : "1.0",
   "model" : "anthropic/claude-sonnet-5-5",
-  "flags" : [ "no_adverse_event" ],
+  "flags" : [ "no_adverse_event", "no_case_reason: No adverse event and no identifiable patient: the report is a product quality complaint; the document states no patient received capsules from the lot and no adverse reaction was reported." ],
   "cases" : [ ]
 }

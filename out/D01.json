@@ -99,7 +99,8 @@
           "quote" : "swelling of the lips and periorbital area",
           "start" : 643,
           "end" : 684
-        } ]
+        } ],
+        "note" : "Split into individual terms."
       },
       "event_onset_date" : {
         "status" : "extracted",

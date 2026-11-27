@@ -74,23 +74,18 @@
       "suspect_drug_start_date" : {
         "status" : "extracted",
         "value" : "2026-04-03",
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
           "quote" : "Treatment started: 03/04/2026",
           "start" : 471,
           "end" : 500
-        } ],
-        "note" : "Day/month order resolved by UK convention and other dates (e.g. 15/05/2026 with 15 May 2026 in words, same format)."
+        } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "value" : [ "upper gastrointestinal bleed", "duodenal ulcer", "melaena" ],
+        "value" : [ "upper gastrointestinal bleed", "duodenal ulcer" ],
         "confidence" : "medium",
         "provenance" : [ {
-          "quote" : "passed black tarry stools",
-          "start" : 567,
-          "end" : 592
-        }, {
           "quote" : "an upper gastrointestinal bleed from a duodenal ulcer was confirmed by endoscopy",
           "start" : 666,
           "end" : 746
@@ -99,22 +94,21 @@
       "event_onset_date" : {
         "status" : "extracted",
         "value" : "2026-04-28",
-        "confidence" : "medium",
+        "confidence" : "high",
         "provenance" : [ {
           "quote" : "On 28/04/2026 the patient passed black tarry stools",
           "start" : 541,
           "end" : 592
-        } ],
-        "note" : "28 > 12 so DD/MM/YYYY confirmed."
+        } ]
       },
       "event_outcome" : {
         "status" : "extracted",
         "value" : "recovered",
         "confidence" : "high",
         "provenance" : [ {
-          "quote" : "Recovered. Seen in the practice on 13/05/2026",
+          "quote" : "Recovered. Seen in the practice on 13/05/2026, well",
           "start" : 994,
-          "end" : 1039
+          "end" : 1045
         } ]
       },
       "seriousness_criteria" : {
@@ -150,7 +144,7 @@
       "country" : {
         "status" : "extracted",
         "value" : "GB",
-        "confidence" : "high",
+        "confidence" : "medium",
         "provenance" : [ {
           "quote" : "Stockport, Greater Manchester, United Kingdom",
           "start" : 84,
