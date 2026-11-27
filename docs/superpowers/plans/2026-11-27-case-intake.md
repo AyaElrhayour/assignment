@@ -181,9 +181,9 @@ out/  fixtures/  replay.sh  run-pipeline.sh  start.sh  README.md  NOTES.md
   - `record Verification(List<String> documentFlags, List<CaseVerdict> cases)`
   - `final class VerificationParser { static Verification parse(JsonNode toolInput); }`
 
-- [ ] **Step 1: Failing tests (Review Focus 4):** missing `status` → `RawField.status == null` (later → unknown); `cases` not an array → empty list; non-string quotes dropped; document flags outside the allowed three dropped; unknown top-level keys ignored; `null` toolInput → `LlmException`.
-- [ ] **Step 2–4:** FAIL → implement (no coercion here; coercion and validation are Task 8) → PASS.
-- [ ] **Step 5: Commit and push** `feat(backend): tolerant parsers for extraction and verification output`.
+- [x] **Step 1: Failing tests (Review Focus 4):** missing `status` → `RawField.status == null` (later → unknown); `cases` not an array → empty list; non-string quotes dropped; document flags outside the allowed three dropped; unknown top-level keys ignored; `null` toolInput → `LlmException`.
+- [x] **Step 2–4:** FAIL → implement (no coercion here; coercion and validation are Task 8) → PASS.
+- [x] **Step 5: Commit and push** `feat(backend): tolerant parsers for extraction and verification output`.
 
 ### Task 7: Verdict merger
 
