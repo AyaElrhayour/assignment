@@ -195,6 +195,40 @@ S01 and S02 describe the same case (same patient, drug, dates and place, reporte
 the hospital). Neither document says it repeats the other, so neither carries `possible_duplicate`. Listing them in
 `out/duplicates.json` is the duplicates stretch item, not done yet.
 
+## Reviews before submission
+
+**Catalog-change rehearsal.** I rehearsed the follow-up task on copies of the catalog. Every variant replayed
+without error: a new field of each type, a new section, a removed field and section, renamed labels, reversed
+order, and tightened options, patterns and bounds. New fields came out `unknown` with the missing-field note in
+every case, failing values came out `unknown` with the reason, and the API served each catalog. Two changes came
+out of it:
+- A catalog `pattern` now also applies to dates and to each item of a list. `check.py` applies it only to plain
+  strings, so this can only add unknowns, never wrong values.
+- The multi-choice rule that `none` stands alone is the one place an option code appears in source. It is copied
+  from `check.py`, which scores by it, and is commented as such.
+
+One behaviour is kept on purpose: when a tightened rule downgrades a field, the fields that quote overlapping text
+go `unknown` too. With a tightened catalog this also drops valid neighbours, such as an age that shares the quote
+"Mrs P.R.D., 29 years old" with the initials. That costs at most an unknown (0), whereas a half-kept dose pair
+scores as wrong. With the committed catalog it never triggers.
+
+**UI review against the brief's rubric** (an independent pass with screenshots). Fixed from it:
+- A conflict now keeps its candidates' quotes, so selecting it highlights each competing value in the text (D05:
+  "Age: 54" and "This 45-year-old gentleman"). A selected field with no quote says so.
+- Risky rows stand out: High badges are quiet, and conflict, unknown and low rows carry a coloured edge.
+  Conflict notes are in normal text.
+- A field that was not extracted shows "Not stated" or "Conflicting values" instead of an empty control. Dates show
+  the ISO value prominently next to the date input.
+- The API-down and loading screens are centred and say what to do. The fields pane has its own placeholder and
+  skeleton. A document without text says so.
+- On a narrow screen, selecting a field opens the text and scrolls to its quote. Clicking anywhere on a row selects
+  it. Read-only inputs are out of the tab order. Case tabs work with the arrow keys and count risky fields the same
+  way as the filter bar. A single case shows its label.
+
+Not done from that review: keyboard shortcuts for next and previous field, clicking a highlight to select its
+field (both are the keyboard stretch item), per-document risk counts in the list, and marking the suspect passage
+itself in the text.
+
 ## How it works
 
 For each document, the pipeline:
@@ -226,6 +260,8 @@ recorded value against whatever catalog it is given.
     quote left is `unknown`.
   - Values are validated against the catalog. Only lossless coercions happen (`"54"` to 54); anything else becomes
     `unknown` with the reason.
+  - A conflict keeps the grounded quotes of its candidates (the schema allows provenance on any status), so the
+    reviewer sees both values in the text. It never carries a value or confidence.
   - A missing confidence becomes `low`, never high (the checker scores a missing confidence as high).
   - An integer, number or date whose digits are not visible in its own quotes was computed, so it is capped at
     `low` with a note (for example an age from a year of birth).
@@ -234,7 +270,8 @@ recorded value against whatever catalog it is given.
      prompts.
   2. A pattern detector that marks suspect paragraphs and flags the document. It needs an addressee and a command
      together, so ordinary narrative words do not trigger it.
-  3. A code-side guard: a value whose every quote lies inside a suspect region becomes `unknown`.
+  3. A code-side guard: a value whose every quote lies inside a suspect region becomes `unknown`. The UI shows a
+     warning above the text of a flagged document.
 - **Fields that cite the same text are coupled** (my rule, so no field is named in code). If code downgrades one
   field to `unknown`, every field quoting overlapping text goes too. A quantity and its unit come from the same
   quote, and the checker scores the dose pair as a group, so a half-kept pair would be wrong. It is one step only,

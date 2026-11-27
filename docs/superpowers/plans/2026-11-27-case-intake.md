@@ -343,10 +343,10 @@ Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out
 
 ### Task 17: Core verification and NOTES.md
 
-- [ ] **Step 1:** Dispatch `catalog-change-tester`; fix any failure; commit and push each fix.
-- [ ] **Step 2:** Dispatch `ui-rubric-reviewer`; apply fixes; commit and push.
-- [ ] **Step 3:** Write `NOTES.md`: checker output pasted as is (`python3 tools/check.py … ` on `out/`); per-document notes on D04, D06, D07, D08 (what is in each, where unsure); decisions (extract+verify, code-side grounding, injection layers, co-cited coupling, replay from responses, HTTP over SDK); AI tools used and how; the UI design prompt; what is missing.
-- [ ] **Step 4:** `/verify-submission` → all PASS. Commit and push `docs: NOTES.md`.
+- [x] **Step 1:** Dispatch `catalog-change-tester`; fix any failure; commit and push each fix.
+- [x] **Step 2:** Dispatch `ui-rubric-reviewer`; apply fixes; commit and push.
+- [x] **Step 3:** Write `NOTES.md`: checker output pasted as is (`python3 tools/check.py … ` on `out/`); per-document notes on D04, D06, D07, D08 (what is in each, where unsure); decisions (extract+verify, code-side grounding, injection layers, co-cited coupling, replay from responses, HTTP over SDK); AI tools used and how; the UI design prompt; what is missing.
+- [x] **Step 4:** `/verify-submission` → all PASS. Commit and push `docs: NOTES.md`.
 
 ### Task 18 (stretch): Stretch documents
 
