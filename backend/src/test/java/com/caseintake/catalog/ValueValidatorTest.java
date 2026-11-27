@@ -55,6 +55,10 @@ class ValueValidatorTest {
             "CODED_MULTI|NULL|NULL|NULL|[\"bogus\"]|not option codes",
             "STRING_LIST|NULL|NULL|NULL|[]|",
             "STRING_LIST|NULL|NULL|NULL|[\"a\",1]|list of strings expected",
+            "STRING_LIST|^[a-z ]+$|NULL|NULL|[\"rash\",\"lip swelling\"]|",
+            "STRING_LIST|^[a-z ]+$|NULL|NULL|[\"rash\",\"Lip-swelling\"]|does not match pattern ^[a-z ]+$",
+            "DATE|^2026|NULL|NULL|\"2026-03-02\"|",
+            "DATE|^2026|NULL|NULL|\"2025-03-02\"|does not match pattern ^2026",
     })
     void mirrorsCheckPy(FieldType type, String pattern, String min, String max, String json, String expected)
             throws Exception {

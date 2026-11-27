@@ -102,7 +102,8 @@ public final class PostProcessor {
             if ("unknown".equals(status)) {
                 results.put(f.id(), FieldResult.unknown(rf.note()));
             } else if ("conflict".equals(status)) {
-                results.put(f.id(), FieldResult.conflict(rf.note()));
+                results.put(f.id(), FieldResult.conflict(rf.note(),
+                        provenance(ground(rf.quotes(), locator, anchor), text)));
             } else if (!"extracted".equals(status)) {
                 results.put(f.id(), FieldResult.unknown("Model returned an invalid status " + rf.status() + "."));
             } else {
@@ -132,8 +133,7 @@ public final class PostProcessor {
                 && spans.stream().allMatch(s -> suspectRegions.stream().anyMatch(s::within))) {
             return FieldResult.unknown(INJECTION_NOTE);
         }
-        List<Provenance> provenance = spans.stream()
-                .map(s -> new Provenance(text.slice(s), s.start(), s.end())).toList();
+        List<Provenance> provenance = provenance(spans, text);
         Confidence confidence = Confidence.parse(rf.confidence()).orElse(Confidence.LOW);
         String note = rf.note();
         if (!StatedValue.isStated(f.type(), value, provenance.stream().map(Provenance::quote).toList())) {
@@ -141,6 +141,10 @@ public final class PostProcessor {
             note = note == null ? COMPUTED_NOTE : note + "; " + COMPUTED_NOTE;
         }
         return FieldResult.extracted(value, confidence, provenance, note);
+    }
+
+    private static List<Provenance> provenance(List<Span> spans, DocumentText text) {
+        return spans.stream().map(s -> new Provenance(text.slice(s), s.start(), s.end())).toList();
     }
 
     private static List<Span> ground(List<String> quotes, QuoteLocator locator, OptionalInt anchor) {

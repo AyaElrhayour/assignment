@@ -20,7 +20,7 @@ public final class ValueValidator {
                 if (value == null || !value.isTextual()) {
                     return Optional.of("string expected");
                 }
-                if (v.pattern() != null && !Pattern.compile(v.pattern()).matcher(value.asText()).lookingAt()) {
+                if (failsPattern(v, value.asText())) {
                     return Optional.of("does not match pattern " + v.pattern());
                 }
             }
@@ -43,6 +43,9 @@ public final class ValueValidator {
                 if (value == null || !value.isTextual() || !ISO_DATE.matcher(value.asText()).lookingAt()) {
                     return Optional.of("ISO date YYYY-MM-DD expected");
                 }
+                if (failsPattern(v, value.asText())) {
+                    return Optional.of("does not match pattern " + v.pattern());
+                }
             }
             case CODED -> {
                 if (value == null || !value.isTextual() || !codes(f).contains(value.asText())) {
@@ -60,6 +63,7 @@ public final class ValueValidator {
                     if (!x.isTextual() || !codes.contains(x.asText())) {
                         bad.append(bad.length() == 0 ? "" : ", ").append(show(x));
                     } else if (x.asText().equals("none")) {
+                        // check.py hard-codes this option code; the checker scores a mixed list as wrong.
                         none = true;
                     }
                 }
@@ -78,10 +82,18 @@ public final class ValueValidator {
                     if (!x.isTextual()) {
                         return Optional.of("list of strings expected");
                     }
+                    if (failsPattern(v, x.asText())) {
+                        return Optional.of("item " + show(x) + " does not match pattern " + v.pattern());
+                    }
                 }
             }
         }
         return Optional.empty();
+    }
+
+    /** check.py applies a pattern to strings only; dates and list items get it too, which can only add unknowns. */
+    private static boolean failsPattern(Validation v, String s) {
+        return v.pattern() != null && !Pattern.compile(v.pattern()).matcher(s).lookingAt();
     }
 
     private static Set<String> codes(FieldDef f) {

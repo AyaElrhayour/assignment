@@ -19,6 +19,15 @@
       },
       "patient_age_years" : {
         "status" : "conflict",
+        "provenance" : [ {
+          "quote" : "Age: 54",
+          "start" : 281,
+          "end" : 288
+        }, {
+          "quote" : "This 45-year-old gentleman",
+          "start" : 751,
+          "end" : 777
+        } ],
         "note" : "Age given as 54 in patient details and 45 in the narrative; nothing resolves which is right."
       },
       "patient_sex" : {

@@ -91,9 +91,11 @@ class OutputWriterTest {
         for (Status s : new Status[] {Status.UNKNOWN, Status.CONFLICT}) {
             assertThat(rejects(() -> new FieldResult(s, v, null, null, null))).isTrue();
             assertThat(rejects(() -> new FieldResult(s, null, Confidence.HIGH, null, null))).isTrue();
-            assertThat(rejects(() -> new FieldResult(s, null, null, p, null))).isTrue();
             assertThat(rejects(() -> new FieldResult(s, null, null, null, "ok"))).isFalse();
         }
+        assertThat(rejects(() -> new FieldResult(Status.UNKNOWN, null, null, p, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.CONFLICT, null, null, p, "54 or 45"))).isFalse();
+        assertThat(rejects(() -> new FieldResult(Status.CONFLICT, null, null, List.of(), null))).isTrue();
         assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, null, Confidence.HIGH, p, null))).isTrue();
         assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, null, p, null))).isTrue();
         assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, Confidence.HIGH, null, null))).isTrue();

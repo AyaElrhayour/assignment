@@ -244,8 +244,20 @@ class PostProcessorTest {
         assertThat(unknown).isEqualTo(FieldResult.unknown("not stated"));
 
         FieldResult conflict = field("sigma_age",
-                new RawField("conflict", null, "high", List.of("54-year-old"), "54 or 61"));
+                new RawField("conflict", json("54"), "high", List.of("not in the text"), "54 or 61"));
         assertThat(conflict).isEqualTo(FieldResult.conflict("54 or 61"));
+    }
+
+    @Test
+    void conflictKeepsTheGroundedQuotesOfItsCandidates() {
+        FieldResult conflict = field("sigma_age", new RawField("conflict", json("54"), "high",
+                List.of("54-year-old", "born in 1944", "not in the text"), "54 or 81"));
+
+        assertThat(conflict.status()).isEqualTo(Status.CONFLICT);
+        assertThat(conflict.value()).isNull();
+        assertThat(conflict.confidence()).isNull();
+        assertThat(conflict.note()).isEqualTo("54 or 81");
+        assertThat(conflict.provenance()).extracting(Provenance::quote).containsExactly("54-year-old", "born in 1944");
     }
 
     @Test

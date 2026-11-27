@@ -119,7 +119,13 @@ public final class ToolSchemaBuilder {
             case DATE -> F.objectNode().put("type", "string").put("pattern", ISO_DATE_PATTERN);
             case CODED -> stringEnum(codes(f));
             case CODED_MULTI -> array(stringEnum(codes(f))).put("minItems", 1);
-            case STRING_LIST -> array(F.objectNode().put("type", "string"));
+            case STRING_LIST -> {
+                ObjectNode item = F.objectNode().put("type", "string");
+                if (v.pattern() != null) {
+                    item.put("pattern", v.pattern());
+                }
+                yield array(item);
+            }
         };
     }
 

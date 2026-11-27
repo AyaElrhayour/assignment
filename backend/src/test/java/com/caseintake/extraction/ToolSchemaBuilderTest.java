@@ -2,6 +2,9 @@ package com.caseintake.extraction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.caseintake.catalog.FieldDef;
+import com.caseintake.catalog.FieldType;
+import com.caseintake.catalog.Validation;
 import com.caseintake.llm.ToolSpec;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.ArrayList;
@@ -54,6 +57,18 @@ class ToolSchemaBuilderTest {
         assertThat(field.at("/properties/quotes/type").asText()).isEqualTo("array");
         assertThat(field.at("/properties/quotes/items/type").asText()).isEqualTo("string");
         assertThat(field.at("/properties/note/type").asText()).isEqualTo("string");
+    }
+
+    @Test
+    void listItemsCarryTheCatalogPattern() {
+        FieldDef tags = new FieldDef("kappa_tags", "Kappa tags", "first", FieldType.STRING_LIST, List.of(),
+                new Validation("^[a-z ]+$", null, null), null);
+
+        JsonNode schema = ToolSchemaBuilder.valueSchema(tags);
+
+        assertThat(schema.at("/items/pattern").asText()).isEqualTo("^[a-z ]+$");
+        assertThat(ToolSchemaBuilder.valueSchema(TestCatalogs.base().field("gamma_tags").orElseThrow())
+                .at("/items").has("pattern")).isFalse();
     }
 
     @Test

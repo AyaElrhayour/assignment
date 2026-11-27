@@ -21,8 +21,10 @@ public record FieldResult(Status status, JsonNode value, Confidence confidence,
                 throw new IllegalArgumentException(
                         "extracted field requires value, confidence and non-empty provenance");
             }
-        } else if (value != null || confidence != null || provenance != null) {
-            throw new IllegalArgumentException(status + " field must not carry value, confidence or provenance");
+        } else if (value != null || confidence != null) {
+            throw new IllegalArgumentException(status + " field must not carry a value or confidence");
+        } else if (provenance != null && (status == Status.UNKNOWN || provenance.isEmpty())) {
+            throw new IllegalArgumentException("only a conflict may carry provenance, and then at least one quote");
         }
     }
 
@@ -37,6 +39,11 @@ public record FieldResult(Status status, JsonNode value, Confidence confidence,
 
     public static FieldResult conflict(String note) {
         return new FieldResult(Status.CONFLICT, null, null, null, note);
+    }
+
+    /** The candidates' quotes, so a reviewer sees each competing value in the text. */
+    public static FieldResult conflict(String note, List<Provenance> candidates) {
+        return new FieldResult(Status.CONFLICT, null, null, candidates.isEmpty() ? null : candidates, note);
     }
 
     /** Integral floating point numbers become integers (54, not 54.0), recursively. A top-level null node becomes null. */
