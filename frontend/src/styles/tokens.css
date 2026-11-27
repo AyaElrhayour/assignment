@@ -25,6 +25,7 @@
   --surface: #ffffff;
   --surface-sunken: #eef0f3;
   --border: #d5d9e0;
+  --border-strong: #7a828d;
   --text: #1b1f24;
   --text-muted: #57606a;
   --focus: #0b5fd6;
@@ -52,6 +53,7 @@
     --surface: #181c21;
     --surface-sunken: #1f242b;
     --border: #343b45;
+    --border-strong: #6b7480;
     --text: #e6e9ee;
     --text-muted: #9aa4b1;
     --focus: #7cb0ff;

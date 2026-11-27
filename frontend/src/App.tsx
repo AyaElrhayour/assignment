@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api as defaultApi, type Api } from "./api/client";
+import { ApiError, api as defaultApi, type Api } from "./api/client";
 import type { Catalog, DocumentDetail, DocumentSummary } from "./api/types";
 import { CaseTabs } from "./components/CaseTabs";
 import { DocumentList } from "./components/DocumentList";
@@ -20,8 +20,17 @@ const PANES: { id: Pane; label: string }[] = [
 
 type Load<T> = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: T };
 
+const NARROW = "(max-width: 899px)";
+
 function message(e: unknown): string {
+  if (e instanceof ApiError && (e.status === 0 || e.status >= 502)) {
+    return "The API is not running or cannot be reached. Start it with ./start.sh and try again.";
+  }
   return e instanceof Error ? e.message : String(e);
+}
+
+function isNarrow(): boolean {
+  return window.matchMedia?.(NARROW).matches ?? false;
 }
 
 export function App({ api = defaultApi }: { api?: Api }) {
@@ -97,7 +106,12 @@ export function App({ api = defaultApi }: { api?: Api }) {
     (caseIndex: number) => setSelection((s) => ({ ...s, caseIndex, fieldId: null })),
     [],
   );
-  const selectField = useCallback((fieldId: string) => setSelection((s) => ({ ...s, fieldId })), []);
+  const selectField = useCallback((fieldId: string) => {
+    setSelection((s) => ({ ...s, fieldId }));
+    if (isNarrow()) {
+      setPane("text");
+    }
+  }, []);
 
   if (base.state !== "ready") {
     return (
@@ -115,6 +129,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
     );
   }
   const { catalog, documents } = base.data;
+  const fieldIds = catalog.fields.map((f) => f.id);
 
   return (
     <div className="app" data-pane={pane}>
@@ -150,24 +165,25 @@ export function App({ api = defaultApi }: { api?: Api }) {
               <span className="doc-id">{doc.id}</span>
             </header>
             <InjectionWarning flags={doc.extraction.flags} />
-            <DocumentText text={doc.text} spans={spans} activeKey={selection.fieldId} />
+            <DocumentText text={doc.text} spans={spans} activeKey={selection.fieldId} revealKey={pane} />
           </>
         )}
       </main>
       <section className="pane pane-fields" aria-label="Fields">
+        {!detail && <p className="placeholder">Choose a document to see its fields.</p>}
+        {detail?.state === "loading" && <Loading label="Loading fields" />}
         {doc && (
           <>
-            <CaseTabs cases={doc.extraction.cases} selectedIndex={caseOutput?.case_index ?? 0} onSelect={selectCase} />
+            <CaseTabs
+              cases={doc.extraction.cases}
+              fieldIds={fieldIds}
+              selectedIndex={caseOutput?.case_index ?? 0}
+              onSelect={selectCase}
+            />
+            {doc.extraction.cases.length === 1 && caseOutput && <p className="case-label">{caseOutput.label}</p>}
             {caseOutput ? (
               <>
-                <RiskSummary
-                  counts={catalogRiskCounts(
-                    catalog.fields.map((f) => f.id),
-                    caseOutput,
-                  )}
-                  filter={filter}
-                  onFilter={setFilter}
-                />
+                <RiskSummary counts={catalogRiskCounts(fieldIds, caseOutput)} filter={filter} onFilter={setFilter} />
                 <FieldPanel
                   catalog={catalog}
                   caseOutput={caseOutput}

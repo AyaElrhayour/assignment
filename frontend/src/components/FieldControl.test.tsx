@@ -63,8 +63,18 @@ describe("FieldControl", () => {
     expect(screen.getByText("None")).toBeInTheDocument();
   });
 
-  it("leaves the control empty when there is no value", () => {
-    render(<FieldControl field={field("f_name")} result={{ status: "unknown" }} />);
-    expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("");
+  it("shows one plain placeholder instead of an empty control when nothing was extracted", () => {
+    const { rerender } = render(<FieldControl field={field("f_when")} result={{ status: "unknown" }} />);
+    expect(screen.getByText("Not stated")).toBeInTheDocument();
+    expect(screen.queryByLabelText("When")).toBeNull();
+    rerender(<FieldControl field={field("f_kind")} result={undefined} />);
+    expect(screen.getByText("Not stated")).toBeInTheDocument();
+    rerender(<FieldControl field={field("f_amount")} result={{ status: "conflict", note: "2.5 or 25" }} />);
+    expect(screen.getByText("Conflicting values")).toBeInTheDocument();
+  });
+
+  it("keeps read-only inputs out of the tab order", () => {
+    render(<FieldControl field={field("f_name")} result={result("f_name")} />);
+    expect(screen.getByRole("textbox", { name: "Name" })).toHaveAttribute("tabindex", "-1");
   });
 });

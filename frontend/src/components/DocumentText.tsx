@@ -5,10 +5,11 @@ interface Props {
   text: string;
   spans: KeyedSpan[];
   activeKey: string | null;
+  revealKey?: string;
 }
 
 /** Plain text nodes only: document text is untrusted and never parsed as HTML. */
-export function DocumentText({ text, spans, activeKey }: Props) {
+export function DocumentText({ text, spans, activeKey, revealKey }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const parts = useMemo(() => segments(text, spans), [text, spans]);
 
@@ -21,7 +22,11 @@ export function DocumentText({ text, spans, activeKey }: Props) {
     if (first && typeof first.scrollIntoView === "function") {
       first.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
     }
-  }, [activeKey, parts]);
+  }, [activeKey, parts, revealKey]);
+
+  if (text.length === 0) {
+    return <p className="doc-text doc-text-empty">This document has no extractable text.</p>;
+  }
 
   return (
     <div className="doc-text" data-testid="document-text" ref={ref}>

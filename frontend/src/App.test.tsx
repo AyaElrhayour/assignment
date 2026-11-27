@@ -26,11 +26,55 @@ describe("App", () => {
     render(<App api={api} />);
     expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Cannot reach the API");
+    expect(await screen.findByRole("alert")).toHaveTextContent("The API is not running");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
     expect(await screen.findByRole("navigation", { name: "Documents" })).toBeInTheDocument();
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("explains an unreachable API in plain words", async () => {
+    const api = fakeApi({
+      documents: async () => {
+        throw new ApiError(502, "Request failed with status 502");
+      },
+    });
+    render(<App api={api} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("The API is not running");
+    expect(screen.getByRole("alert")).toHaveTextContent("./start.sh");
+  });
+
+  it("tells the reviewer where fields will appear before a document is chosen", async () => {
+    render(<App api={fakeApi()} />);
+    expect(await screen.findByText("Choose a document to see its fields.")).toBeInTheDocument();
+  });
+
+  it("shows the case label when a document has a single case", async () => {
+    const single = fakeApi({
+      document: async (id) => {
+        const d = await fakeApi().document("T1");
+        return { ...d, id, extraction: { ...d.extraction, cases: d.extraction.cases.slice(0, 1) } };
+      },
+    });
+    window.history.replaceState(null, "", "/#/T1/0");
+    render(<App api={single} />);
+    expect(await screen.findByText("Ann, 54")).toBeInTheDocument();
+  });
+
+  it("opens the text on a narrow screen when a field is selected", async () => {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: q.includes("max-width"),
+      media: q,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    window.history.replaceState(null, "", "/#/T1/0");
+    const { container } = render(<App api={fakeApi()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Fields" }));
+    expect(container.querySelector(".app")).toHaveAttribute("data-pane", "fields");
+    await userEvent.click(screen.getByRole("button", { name: /Years/ }));
+    expect(container.querySelector(".app")).toHaveAttribute("data-pane", "text");
+    Reflect.deleteProperty(window, "matchMedia");
   });
 
   it("shows a document error in the text pane with a retry, keeping the list", async () => {

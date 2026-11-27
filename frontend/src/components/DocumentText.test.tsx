@@ -38,4 +38,18 @@ describe("DocumentText", () => {
     expect(scroll).toHaveBeenCalledTimes(1);
     expect(scroll.mock.contexts[0]).toBe(container.querySelector("mark[data-active]"));
   });
+
+  it("says so when the document has no text", () => {
+    const { getByText } = render(<DocumentText text="" spans={[]} activeKey={null} />);
+    expect(getByText("This document has no extractable text.")).toBeInTheDocument();
+  });
+
+  it("scrolls again when the text becomes visible", () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const spans = [{ start: 10, end: 13, key: "f_name" }];
+    const { rerender } = render(<DocumentText text={text} spans={spans} activeKey="f_name" revealKey="fields" />);
+    rerender(<DocumentText text={text} spans={spans} activeKey="f_name" revealKey="text" />);
+    expect(scroll).toHaveBeenCalledTimes(2);
+  });
 });

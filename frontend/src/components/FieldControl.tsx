@@ -10,7 +10,12 @@ interface Props {
  * ISO value, because the browser renders date inputs in the local day/month order.
  */
 export function FieldControl({ field, result }: Props) {
-  const value = result?.status === "extracted" ? result.value : undefined;
+  if (result?.status !== "extracted") {
+    return (
+      <span className="control-empty">{result?.status === "conflict" ? "Conflicting values" : "Not stated"}</span>
+    );
+  }
+  const value = result.value;
   switch (field.type) {
     case "coded":
       return (
@@ -51,7 +56,7 @@ export function FieldControl({ field, result }: Props) {
     case "date":
       return (
         <span className="control-date">
-          <input className="control" type="date" aria-label={field.label} value={text(value)} readOnly />
+          <input className="control" type="date" aria-label={field.label} value={text(value)} readOnly tabIndex={-1} />
           {typeof value === "string" && <time dateTime={value}>{value}</time>}
         </span>
       );
@@ -65,10 +70,13 @@ export function FieldControl({ field, result }: Props) {
           aria-label={field.label}
           value={text(value)}
           readOnly
+          tabIndex={-1}
         />
       );
     case "string":
-      return <input className="control" type="text" aria-label={field.label} value={text(value)} readOnly />;
+      return (
+        <input className="control" type="text" aria-label={field.label} value={text(value)} readOnly tabIndex={-1} />
+      );
   }
 }
 
