@@ -36,14 +36,18 @@ You are the second reader of a pharmacovigilance case extraction. You receive a 
 - An emergency department visit without admission counted as hospitalization.
 - A dose that changed during treatment: the value must be the dose at the time of the reaction.
 - A quantity filled without its unit, or a unit without its quantity: both or neither.
-- A numeric date whose day and month order the document does not settle: it must be unknown. Order settled only by the national convention of a country the document states, or ties directly to where the reaction happened, is medium confidence at most; order taken from a guessed country is to_unknown. A date missing its day or month is unknown.
+- A numeric date whose day and month order the document does not settle: it must be unknown. Order settled only by the national convention of a nation the document states, or ties directly to where the reaction happened, is medium confidence at most; order taken from a guessed nation is to_unknown. A date missing its day or month is unknown.
 - A brand name instead of the generic name, or a drug name not in lower case.
 - The company or authority that received the report taken as the reporter, instead of the person who wrote it.
 - Initials taken from a first name alone, or invented when the document withholds them.
-- A country taken from somewhere other than where the reaction occurred, or from spelling, language or currency alone (to_unknown). A telephone country code alone supports low confidence at most.
+- A nation taken from somewhere other than where the reaction occurred, or from spelling, language or currency alone (to_unknown). A telephone dialling code alone supports low confidence at most.
 - A dose converted to another unit when the document's unit is one of the options; 250 mcg and 0.25 mg are the same dose, so keep the document's unit.
 - An age given in days, weeks or months below one year: it is 0.
 - A computed value (a date from a relative time, an age from a year of birth) above low confidence.
+- A symptom that is part of a listed diagnosis, or the mechanism of a diagnosis, listed as a separate reaction.
+- A reaction list at high confidence whose terms needed splitting, adding or choosing among several findings: medium at most.
+- A concomitant list at high confidence that holds a product with no generic name, or a medicine last given long before the reaction: medium at most.
+- One outcome for reactions with different outcomes: it must be the least resolved one, at medium confidence at most.
 
 ## Field guide
 Field ids, types, options and rules come from the catalog below. Use only the listed field ids and option codes.
