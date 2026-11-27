@@ -74,6 +74,53 @@ class OutputWriterTest {
     }
 
     @Test
+    void integralNumbersInArraysAndObjectsAreIntegers() throws Exception {
+        JsonNode v = M.readTree("[1.0, 2.5, [3.0], {\"a\": 4.0, \"b\": 0.5}]");
+        LinkedHashMap<String, FieldResult> fields = new LinkedHashMap<>();
+        fields.put("f", FieldResult.extracted(v, Confidence.HIGH, List.of(new Provenance("q", 0, 1)), null));
+        String json = OutputWriter.toJson(new DocumentOutput("D9", "1", null, null,
+                List.of(new CaseOutput(0, null, fields))));
+        JsonNode out = M.readTree(json).get("cases").get(0).get("fields").get("f").get("value");
+        assertThat(out.toString()).isEqualTo("[1,2.5,[3],{\"a\":4,\"b\":0.5}]");
+    }
+
+    @Test
+    void statusInvariantsAreEnforced() {
+        List<Provenance> p = List.of(new Provenance("q", 0, 1));
+        JsonNode v = F.textNode("x");
+        for (Status s : new Status[] {Status.UNKNOWN, Status.CONFLICT}) {
+            assertThat(rejects(() -> new FieldResult(s, v, null, null, null))).isTrue();
+            assertThat(rejects(() -> new FieldResult(s, null, Confidence.HIGH, null, null))).isTrue();
+            assertThat(rejects(() -> new FieldResult(s, null, null, p, null))).isTrue();
+            assertThat(rejects(() -> new FieldResult(s, null, null, null, "ok"))).isFalse();
+        }
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, null, Confidence.HIGH, p, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, null, p, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, Confidence.HIGH, null, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, Confidence.HIGH, List.of(), null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, F.nullNode(), Confidence.HIGH, p, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(null, null, null, null, null))).isTrue();
+        assertThat(rejects(() -> new FieldResult(Status.EXTRACTED, v, Confidence.HIGH, p, null))).isFalse();
+    }
+
+    @Test
+    void readRejectsInvalidFieldResult(@TempDir Path dir) throws Exception {
+        Path f = dir.resolve("bad.json");
+        Files.writeString(f, "{\"document_id\":\"D\",\"catalog_version\":\"1\",\"cases\":[{\"case_index\":0,"
+                + "\"fields\":{\"x\":{\"status\":\"unknown\",\"value\":\"oops\"}}}]}");
+        assertThat(rejects(() -> OutputWriter.read(f))).isTrue();
+    }
+
+    private static boolean rejects(Runnable r) {
+        try {
+            r.run();
+            return false;
+        } catch (RuntimeException e) {
+            return true;
+        }
+    }
+
+    @Test
     void endsWithNewlineAndIsDeterministic(@TempDir Path dir) throws Exception {
         assertThat(OutputWriter.toJson(sample())).endsWith("}\n");
         OutputWriter.write(sample(), dir);

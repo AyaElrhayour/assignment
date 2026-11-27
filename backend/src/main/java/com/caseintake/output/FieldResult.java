@@ -1,8 +1,11 @@
 package com.caseintake.output;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.IntNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.LongNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.List;
 
 public record FieldResult(Status status, JsonNode value, Confidence confidence,
@@ -10,6 +13,17 @@ public record FieldResult(Status status, JsonNode value, Confidence confidence,
 
     public FieldResult {
         value = normalise(value);
+        if (status == null) {
+            throw new IllegalArgumentException("status is required");
+        }
+        if (status == Status.EXTRACTED) {
+            if (value == null || confidence == null || provenance == null || provenance.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "extracted field requires value, confidence and non-empty provenance");
+            }
+        } else if (value != null || confidence != null || provenance != null) {
+            throw new IllegalArgumentException(status + " field must not carry value, confidence or provenance");
+        }
     }
 
     public static FieldResult extracted(JsonNode value, Confidence confidence,
@@ -25,11 +39,15 @@ public record FieldResult(Status status, JsonNode value, Confidence confidence,
         return new FieldResult(Status.CONFLICT, null, null, null, note);
     }
 
-    /** Integral floating point numbers become integers so they serialise as 54, not 54.0. Null nodes become null. */
+    /** Integral floating point numbers become integers (54, not 54.0), recursively. A top-level null node becomes null. */
     private static JsonNode normalise(JsonNode v) {
         if (v == null || v.isNull() || v.isMissingNode()) {
             return null;
         }
+        return normaliseNode(v);
+    }
+
+    private static JsonNode normaliseNode(JsonNode v) {
         if (v.isFloatingPointNumber()) {
             double d = v.doubleValue();
             if (!Double.isInfinite(d) && d == Math.rint(d) && Math.abs(d) < 9e18) {
@@ -37,12 +55,13 @@ public record FieldResult(Status status, JsonNode value, Confidence confidence,
                 return l >= Integer.MIN_VALUE && l <= Integer.MAX_VALUE ? IntNode.valueOf((int) l) : LongNode.valueOf(l);
             }
         } else if (v.isArray()) {
-            var copy = v.deepCopy();
-            for (int i = 0; i < copy.size(); i++) {
-                ((com.fasterxml.jackson.databind.node.ArrayNode) copy).set(i, normalise(copy.get(i)) == null
-                        ? com.fasterxml.jackson.databind.node.NullNode.getInstance() : normalise(copy.get(i)));
-            }
-            return copy;
+            ArrayNode out = JsonNodeFactory.instance.arrayNode();
+            v.forEach(e -> out.add(normaliseNode(e)));
+            return out;
+        } else if (v.isObject()) {
+            ObjectNode out = JsonNodeFactory.instance.objectNode();
+            v.fields().forEachRemaining(e -> out.set(e.getKey(), normaliseNode(e.getValue())));
+            return out;
         }
         return v;
     }
