@@ -311,8 +311,8 @@ Notes (exact copy, asserted by tests):
   - `cpToUtf16(text: string, cp: number): number`
   - `segments(text: string, spans: {start:number,end:number,key:string}[]): {text:string, keys:string[]}[]` (code-point spans in, UTF-16 slices out; overlapping spans produce segments carrying both keys)
   - `risk(field: FieldResult): 'conflict'|'unknown'|'low'|'medium'|'high'`, `riskCounts(c: CaseOutput)`
-- [ ] **Step 1: Failing tests (Review Focus 3):** `cpToUtf16("😀ab", 1) === 2`; `segments` over `"😀 Age: 54"` with span `{2,9}` yields `"Age: 54"` as a highlighted segment; overlapping spans; `risk` mapping; client throws `ApiError` on 404.
-- [ ] **Step 2–5:** FAIL → implement → `npm test` and `npx tsc --noEmit` PASS → commit and push `feat(frontend): scaffold, typed API client, highlight utilities`.
+- [x] **Step 1: Failing tests (Review Focus 3):** `cpToUtf16("😀ab", 1) === 2`; `segments` over `"😀 Age: 54"` with span `{2,9}` yields `"Age: 54"` as a highlighted segment; overlapping spans; `risk` mapping; client throws `ApiError` on 404.
+- [x] **Step 2–5:** FAIL → implement → `npm test` and `npx tsc --noEmit` PASS → commit and push `feat(frontend): scaffold, typed API client, highlight utilities`.
 
 ### Task 15: Review screen
 
