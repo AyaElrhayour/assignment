@@ -1,0 +1,7 @@
+{
+  "document_id" : "D08",
+  "catalog_version" : "1.0",
+  "model" : "anthropic/claude-sonnet-5-5",
+  "flags" : [ "no_reportable_case" ],
+  "cases" : [ ]
+}
