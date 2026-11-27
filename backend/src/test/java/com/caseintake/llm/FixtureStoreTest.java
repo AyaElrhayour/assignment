@@ -84,7 +84,7 @@ class FixtureStoreTest {
     @Test
     void credentialFieldsAreRemovedAtAnyDepth() throws Exception {
         ObjectNode req = (ObjectNode) json("{'model':'m','x-api-key':'k1','headers':{'Authorization':'Bearer k2',"
-                + "'x-trace':'t'},'items':[{'api_key':'k3'}]}");
+                + "'x-trace':'t','x-goog-api-key':'k5'},'items':[{'api_key':'k3'}]}");
         LlmResponse resp = new LlmResponse("anthropic/m", json("{}"), req, json("{'X-Api-Key':'k4'}"), 1);
 
         new FixtureStore(root, CLOCK).save(request("D02", "extract"), resp, "v");
@@ -92,7 +92,7 @@ class FixtureStoreTest {
         String text = Files.readString(root.resolve("D02/extract.json"));
         assertThat(text).doesNotContainIgnoringCase("x-api-key").doesNotContainIgnoringCase("authorization")
                 .doesNotContain("api_key").doesNotContain("k1").doesNotContain("k2").doesNotContain("k3")
-                .doesNotContain("k4").contains("x-trace");
+                .doesNotContain("k4").doesNotContain("k5").contains("x-trace");
     }
 
     @Test
@@ -104,7 +104,8 @@ class FixtureStoreTest {
         List<String> keys = new ArrayList<>();
         saved.fieldNames().forEachRemaining(keys::add);
         assertThat(keys).containsExactly("provider_model", "prompt_version", "recorded_at", "error");
-        assertThatThrownBy(() -> store.load("D04", "verify")).isInstanceOf(LlmException.class)
+        assertThatThrownBy(() -> store.load("D04", "verify")).isInstanceOfSatisfying(RecordedFailureException.class,
+                e -> assertThat(e.providerModel()).isEqualTo("anthropic/claude-x"))
                 .hasMessage("recorded failure: HTTP 400: bad");
     }
 

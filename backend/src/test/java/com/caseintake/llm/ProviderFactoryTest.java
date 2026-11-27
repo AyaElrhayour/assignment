@@ -39,6 +39,20 @@ class ProviderFactoryTest {
     }
 
     @Test
+    void geminiIsAConfigurationChangeWithItsOwnKey() {
+        LlmProperties gemini = new LlmProperties("gemini", "gemini-x", "https://gl.example.test", 100, 10, 2,
+                Duration.ofSeconds(5));
+
+        LlmProvider p = ProviderFactory.create(gemini, ProviderFactory.Mode.LIVE, fixtures, "pv",
+                Map.of("GEMINI_API_KEY", "test-gemini-key-not-secret"));
+
+        assertThat(p).isInstanceOf(RecordingProvider.class);
+        assertThat(p.id()).isEqualTo("gemini/gemini-x");
+        assertThatThrownBy(() -> ProviderFactory.create(gemini, ProviderFactory.Mode.LIVE, fixtures, "pv",
+                Map.of("ANTHROPIC_API_KEY", "x"))).hasMessageContaining("GEMINI_API_KEY");
+    }
+
+    @Test
     void unknownProviderFails() {
         LlmProperties other = new LlmProperties("acme", "m", "u", 1, 1, 1, Duration.ofSeconds(1));
 

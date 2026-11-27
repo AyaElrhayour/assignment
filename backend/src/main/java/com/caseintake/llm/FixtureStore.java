@@ -21,8 +21,8 @@ import java.util.regex.Pattern;
 public final class FixtureStore {
     private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
     private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.-]*");
-    private static final Set<String> CREDENTIAL_FIELDS = Set.of("x-api-key", "authorization", "api-key", "api_key",
-            "apikey");
+    private static final Set<String> CREDENTIAL_FIELDS = Set.of("x-api-key", "x-goog-api-key", "authorization",
+            "api-key", "api_key", "apikey");
 
     private final Path root;
     private final Clock clock;
@@ -76,7 +76,8 @@ public final class FixtureStore {
         try {
             JsonNode o = MAPPER.readTree(Files.readString(file, StandardCharsets.UTF_8));
             if (o.has("error")) {
-                throw new LlmException("recorded failure: " + o.get("error").asText());
+                throw new RecordedFailureException("recorded failure: " + o.get("error").asText(),
+                        o.path("provider_model").asText(null));
             }
             return Optional.of(new LlmResponse(o.path("provider_model").asText(), o.get("tool_input"),
                     o.get("request"), o.get("response"), o.path("attempts").asInt()));

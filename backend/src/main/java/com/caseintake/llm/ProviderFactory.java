@@ -20,6 +20,7 @@ public final class ProviderFactory {
         }
         LlmProvider live = switch (p.provider()) {
             case "anthropic" -> AnthropicProvider.create(p, env.get(AnthropicProvider.KEY_VARIABLE));
+            case "gemini" -> GeminiProvider.create(p, env.get(GeminiProvider.KEY_VARIABLE));
             default -> throw new LlmException("unknown LLM provider: " + p.provider());
         };
         return new RecordingProvider(live, store, promptVersion);

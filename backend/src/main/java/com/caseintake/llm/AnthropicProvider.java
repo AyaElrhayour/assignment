@@ -1,25 +1,20 @@
 package com.caseintake.llm;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.net.http.HttpClient;
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.springframework.http.HttpStatusCode;
-import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 public final class AnthropicProvider implements LlmProvider {
     public static final String KEY_VARIABLE = "ANTHROPIC_API_KEY";
     private static final String API_VERSION = "2023-06-01";
-    private static final int MAX_ERROR_BODY = 500;
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final LlmProperties props;
@@ -89,30 +84,8 @@ public final class AnthropicProvider implements LlmProvider {
     }
 
     private JsonNode send(ObjectNode body) {
-        try {
-            return client.post()
-                    .uri(props.baseUrl() + "/v1/messages")
-                    .header("x-api-key", apiKey)
-                    .header("anthropic-version", API_VERSION)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(MAPPER.writeValueAsString(body))
-                    .exchange((req, res) -> {
-                        String text = new String(res.getBody().readAllBytes(), StandardCharsets.UTF_8);
-                        HttpStatusCode status = res.getStatusCode();
-                        if (status.is2xxSuccessful()) {
-                            return MAPPER.readTree(text);
-                        }
-                        String detail = "HTTP " + status.value() + ": " + abbreviate(text);
-                        if (isRetryable(status.value())) {
-                            throw new RetryableException(detail, retryAfter(res.getHeaders().getFirst("retry-after")));
-                        }
-                        throw new LlmException(detail);
-                    });
-        } catch (ResourceAccessException e) {
-            throw new RetryableException("network error: " + e.getMessage(), e);
-        } catch (JsonProcessingException e) {
-            throw new LlmException("cannot serialise request", e);
-        }
+        return JsonPost.send(client, props.baseUrl() + "/v1/messages",
+                Map.of("x-api-key", apiKey, "anthropic-version", API_VERSION), body, text -> null);
     }
 
     private static JsonNode toolInput(JsonNode response, ToolSpec tool) {
@@ -129,24 +102,5 @@ public final class AnthropicProvider implements LlmProvider {
             }
         }
         throw new LlmException("model did not call the tool");
-    }
-
-    private static boolean isRetryable(int status) {
-        return status == 408 || status == 429 || status == 529 || status >= 500;
-    }
-
-    private static Duration retryAfter(String header) {
-        if (header == null) {
-            return null;
-        }
-        try {
-            return Duration.ofSeconds(Long.parseLong(header.trim()));
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    private static String abbreviate(String s) {
-        return s.length() <= MAX_ERROR_BODY ? s : s.substring(0, MAX_ERROR_BODY) + "...";
     }
 }

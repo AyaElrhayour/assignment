@@ -7,6 +7,7 @@ import com.caseintake.llm.LlmProvider;
 import com.caseintake.llm.LlmRequest;
 import com.caseintake.llm.LlmResponse;
 import com.caseintake.llm.MissingRecordingException;
+import com.caseintake.llm.RecordedFailureException;
 import com.caseintake.output.DocumentOutput;
 import com.caseintake.text.DocumentText;
 import com.caseintake.text.Span;
@@ -74,7 +75,9 @@ public final class DocumentPipeline {
             return postProcessor.process(id, configuredModel, text, regions, NOTHING, List.of(NO_RECORDING));
         } catch (LlmException e) {
             LOG.warn("{}: extraction failed: {}", id, e.getMessage());
-            return postProcessor.process(id, configuredModel, text, regions, NOTHING, List.of(EXTRACTION_FAILED));
+            String model = e instanceof RecordedFailureException r && r.providerModel() != null
+                    ? r.providerModel() : configuredModel;
+            return postProcessor.process(id, model, text, regions, NOTHING, List.of(EXTRACTION_FAILED));
         }
         Verification verification = null;
         List<String> codeFlags = List.of();

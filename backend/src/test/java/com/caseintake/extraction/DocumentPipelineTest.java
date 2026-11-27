@@ -9,6 +9,7 @@ import com.caseintake.llm.LlmProvider;
 import com.caseintake.llm.LlmRequest;
 import com.caseintake.llm.LlmResponse;
 import com.caseintake.llm.MissingRecordingException;
+import com.caseintake.llm.RecordedFailureException;
 import com.caseintake.output.DocumentOutput;
 import com.caseintake.output.Status;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -190,6 +191,17 @@ class DocumentPipelineTest {
 
         assertThat(p.calls).extracting(LlmRequest::stage).containsExactly("extract", "extract", "verify");
         assertThat(out.cases()).hasSize(1);
+    }
+
+    @Test
+    void recordedFailureKeepsTheModelThatFailedWhateverTheConfiguration() throws Exception {
+        ScriptedProvider p = new ScriptedProvider().then("extract",
+                new RecordedFailureException("recorded failure: HTTP 400", "anthropic/claude-old"));
+
+        DocumentOutput out = pipeline(p).run(doc(TEXT));
+
+        assertThat(out.flags()).containsExactly("extraction_failed");
+        assertThat(out.model()).isEqualTo("anthropic/claude-old");
     }
 
     @Test
