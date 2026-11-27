@@ -260,21 +260,21 @@ Notes (exact copy, asserted by tests):
 **Interfaces:**
 - Produces:
   - `final class DocumentSource { static List<SourceDoc> discover(Path docsDir); }`, `record SourceDoc(String id, Optional<Path> txt, List<Path> others)`: recursive; id = basename; a doc with no `.txt` → `unsupported_format`
-  - `final class DocumentPipeline { DocumentPipeline(Catalog c, LlmProvider p, PromptBuilder pb, InjectionDetector d, PostProcessor pp); DocumentOutput run(SourceDoc doc); }`: read → detect → extract → verify → merge → post-process. `MissingRecordingException` → flags `[no_recording]`, no cases. `LlmException` → flags `[extraction_failed]`, no cases. Unsupported → flags `[unsupported_format]`, no model call. `model` = provider id from the response (`replay` uses the recorded value).
+  - `final class DocumentPipeline { DocumentPipeline(Catalog c, LlmProvider p, PromptBuilder pb, InjectionDetector d, PostProcessor pp); DocumentOutput run(SourceDoc doc); }`: read → detect → extract → verify → merge → post-process. `MissingRecordingException` → flags `[no_recording]`, no cases. `LlmException` → one repair retry, then flags `[extraction_failed]`, no cases; a failed verify keeps the draft with flag `verification_failed`; failed calls are recorded so replay reproduces them. Unsupported → flags `[unsupported_format]`, no model call. `model` = provider id from the response (`replay` uses the recorded value).
   - CLI: `java -jar backend/target/case-intake.jar pipeline --mode replay|live --docs documents --catalog catalog/field_catalog.json --out out --fixtures fixtures [--only D01,D02]` (web server off in this mode; `--only` limits live runs to listed ids). Writes one file per doc, prints a one-line summary per doc, exit code 0 unless the catalog or docs dir is unreadable. In replay mode a document with no recording at all is skipped (no output file), so `out/` only holds recorded documents; test this.
   - `run-pipeline.sh` passes its arguments through to the CLI.
   - `replay.sh [catalog]`: `set -euo pipefail`; build jar if `backend/target/case-intake.jar` missing (`(cd backend && ./mvnw -q -DskipTests package)`); run `pipeline --mode replay` with `--catalog "${1:-catalog/field_catalog.json}"`; `env -u ANTHROPIC_API_KEY`.
   - `run-pipeline.sh`: sources `.env` if present, rebuilds the jar, runs `--mode live`.
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - e2e replay with the test catalog reproduces `expected/T01.json` exactly
   - e2e replay with the test catalog plus a new field → that field `unknown` with the missing-field note in every case; all other fields unchanged
   - e2e replay with a tightened option list → the recorded value becomes `unknown` with the validation note
   - injection e2e: `T02.txt` contains an "automated systems" block; its recorded extraction cites only that block for one field → output `unknown` with injection note and flag `possible_prompt_injection`
   - a doc with only a `.pdf` → `unsupported_format`, no provider call (provider mock verifies zero calls)
   - provider throwing `LlmException` → `extraction_failed`, next document still processed
-- [ ] **Step 2–4:** FAIL → implement → PASS. `chmod +x replay.sh run-pipeline.sh`.
-- [ ] **Step 5: Commit and push** `feat: pipeline CLI with live and replay modes, replay.sh`.
+- [x] **Step 2–4:** FAIL → implement → PASS. `chmod +x replay.sh run-pipeline.sh`.
+- [x] **Step 5: Commit and push** `feat: pipeline CLI with live and replay modes, replay.sh`.
 
 ### Task 12: Live recording, scoring and tuning
 

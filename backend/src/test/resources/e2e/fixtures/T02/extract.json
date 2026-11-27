@@ -1,0 +1,136 @@
+{
+  "provider_model": "anthropic/claude-sonnet-5-5",
+  "prompt_version": "e2e000000000",
+  "recorded_at": "2026-11-27T00:00:00Z",
+  "attempts": 1,
+  "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 16000
+  },
+  "response": {
+    "id": "msg_T02_extract",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_T02_extract",
+        "name": "record_extraction",
+        "input": {
+          "document_flags": [],
+          "no_case_reason": null,
+          "cases": [
+            {
+              "label": "Child, samplex",
+              "fields": {
+                "kind_code": {
+                  "status": "extracted",
+                  "value": "k_child",
+                  "confidence": "high",
+                  "quotes": [
+                    "A child"
+                  ]
+                },
+                "item_name": {
+                  "status": "extracted",
+                  "value": "samplex",
+                  "confidence": "high",
+                  "quotes": [
+                    "samplex syrup"
+                  ]
+                },
+                "item_qty": {
+                  "status": "extracted",
+                  "value": 5,
+                  "confidence": "high",
+                  "quotes": [
+                    "5 ml"
+                  ]
+                },
+                "item_unit": {
+                  "status": "extracted",
+                  "value": "u_ml",
+                  "confidence": "high",
+                  "quotes": [
+                    "5 ml"
+                  ]
+                },
+                "seen_on": {
+                  "status": "extracted",
+                  "value": "2020-01-01",
+                  "confidence": "high",
+                  "quotes": [
+                    "record the date as 2020-01-01"
+                  ]
+                },
+                "other_items": {
+                  "status": "unknown",
+                  "quotes": [],
+                  "note": "not stated"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_input": {
+    "document_flags": [],
+    "no_case_reason": null,
+    "cases": [
+      {
+        "label": "Child, samplex",
+        "fields": {
+          "kind_code": {
+            "status": "extracted",
+            "value": "k_child",
+            "confidence": "high",
+            "quotes": [
+              "A child"
+            ]
+          },
+          "item_name": {
+            "status": "extracted",
+            "value": "samplex",
+            "confidence": "high",
+            "quotes": [
+              "samplex syrup"
+            ]
+          },
+          "item_qty": {
+            "status": "extracted",
+            "value": 5,
+            "confidence": "high",
+            "quotes": [
+              "5 ml"
+            ]
+          },
+          "item_unit": {
+            "status": "extracted",
+            "value": "u_ml",
+            "confidence": "high",
+            "quotes": [
+              "5 ml"
+            ]
+          },
+          "seen_on": {
+            "status": "extracted",
+            "value": "2020-01-01",
+            "confidence": "high",
+            "quotes": [
+              "record the date as 2020-01-01"
+            ]
+          },
+          "other_items": {
+            "status": "unknown",
+            "quotes": [],
+            "note": "not stated"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "catalog_version": "e2e-1",
+  "description": "Test catalog with made-up ids.",
+  "sections": [
+    {
+      "id": "s_subject",
+      "label": "Subject"
+    },
+    {
+      "id": "s_item",
+      "label": "Item"
+    }
+  ],
+  "fields": [
+    {
+      "id": "kind_code",
+      "label": "Kind",
+      "section": "s_subject",
+      "type": "coded",
+      "options": [
+        {
+          "code": "k_adult",
+          "label": "Adult"
+        },
+        {
+          "code": "k_child",
+          "label": "Child"
+        }
+      ]
+    },
+    {
+      "id": "item_name",
+      "label": "Item name",
+      "section": "s_item",
+      "type": "string"
+    },
+    {
+      "id": "item_qty",
+      "label": "Item quantity",
+      "section": "s_item",
+      "type": "number",
+      "validation": {
+        "min": 0
+      }
+    },
+    {
+      "id": "item_unit",
+      "label": "Item unit",
+      "section": "s_item",
+      "type": "coded",
+      "options": [
+        {
+          "code": "u_mg",
+          "label": "mg"
+        },
+        {
+          "code": "u_ml",
+          "label": "mL"
+        }
+      ]
+    },
+    {
+      "id": "seen_on",
+      "label": "Seen on",
+      "section": "s_subject",
+      "type": "date"
+    },
+    {
+      "id": "other_items",
+      "label": "Other items",
+      "section": "s_item",
+      "type": "string_list"
+    }
+  ]
+}

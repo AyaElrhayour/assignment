@@ -31,7 +31,8 @@ class DocumentPipelineTest {
     private static final String DRAFT = """
             {'document_flags':[],'no_case_reason':null,'cases':[{'label':'Patient','fields':{
               'delta_n':{'status':'extracted','value':3,'confidence':'high','quotes':['3 tablets']},
-              'beta_when':{'status':'extracted','value':'2024-03-02','confidence':'high','quotes':['2 March 2024']}}}]}""";
+              'beta_when':{'status':'extracted','value':'2024-03-02','confidence':'high',
+                           'quotes':['2 March 2024']}}}]}""";
     private static final String VERDICT = """
             {'document_flags':[],'cases':[{'case_index':0,'verdict':'case_ok','fields':{
               'beta_when':{'verdict':'to_unknown','note':'dispensing date'}}}]}""";

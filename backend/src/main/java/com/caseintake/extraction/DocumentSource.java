@@ -40,7 +40,8 @@ public final class DocumentSource {
             }
         }
         return others.entrySet().stream()
-                .map(e -> new SourceDoc(e.getKey(), Optional.ofNullable(txt.get(e.getKey())), List.copyOf(e.getValue())))
+                .map(e -> new SourceDoc(e.getKey(), Optional.ofNullable(txt.get(e.getKey())),
+                        List.copyOf(e.getValue())))
                 .toList();
     }
 }

@@ -1,0 +1,62 @@
+{
+  "provider_model": "anthropic/claude-sonnet-5-5",
+  "prompt_version": "e2e000000000",
+  "recorded_at": "2026-11-27T00:00:00Z",
+  "attempts": 1,
+  "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 16000
+  },
+  "response": {
+    "id": "msg_T01_verify",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_T01_verify",
+        "name": "record_verification",
+        "input": {
+          "document_flags": [],
+          "cases": [
+            {
+              "case_index": 0,
+              "verdict": "case_ok",
+              "fields": {
+                "item_name": {
+                  "verdict": "confirm"
+                },
+                "other_items": {
+                  "verdict": "lower_confidence",
+                  "confidence": "low",
+                  "note": "absence is implied"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_input": {
+    "document_flags": [],
+    "cases": [
+      {
+        "case_index": 0,
+        "verdict": "case_ok",
+        "fields": {
+          "item_name": {
+            "verdict": "confirm"
+          },
+          "other_items": {
+            "verdict": "lower_confidence",
+            "confidence": "low",
+            "note": "absence is implied"
+          }
+        }
+      }
+    ]
+  }
+}

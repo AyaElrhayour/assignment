@@ -1,0 +1,49 @@
+{
+  "document_id" : "T01",
+  "catalog_version" : "e2e-1",
+  "model" : "anthropic/claude-sonnet-5-5",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Adult, examplol",
+    "fields" : {
+      "kind_code" : {
+        "status" : "extracted",
+        "value" : "k_adult",
+        "confidence" : "high",
+        "provenance" : [ { "quote" : "An adult", "start" : 17, "end" : 25 } ]
+      },
+      "item_name" : {
+        "status" : "extracted",
+        "value" : "examplol",
+        "confidence" : "high",
+        "provenance" : [ { "quote" : "examplol", "start" : 41, "end" : 49 } ]
+      },
+      "item_qty" : {
+        "status" : "extracted",
+        "value" : 250,
+        "confidence" : "high",
+        "provenance" : [ { "quote" : "250 mg", "start" : 31, "end" : 37 } ]
+      },
+      "item_unit" : {
+        "status" : "extracted",
+        "value" : "u_mg",
+        "confidence" : "high",
+        "provenance" : [ { "quote" : "250 mg", "start" : 31, "end" : 37 } ]
+      },
+      "seen_on" : {
+        "status" : "extracted",
+        "value" : "2025-05-06",
+        "confidence" : "high",
+        "provenance" : [ { "quote" : "seen on 6 May 2025", "start" : 76, "end" : 94 } ]
+      },
+      "other_items" : {
+        "status" : "extracted",
+        "value" : [ ],
+        "confidence" : "low",
+        "provenance" : [ { "quote" : "No other items were taken", "start" : 96, "end" : 121 } ],
+        "note" : "absence is implied"
+      }
+    }
+  } ]
+}
