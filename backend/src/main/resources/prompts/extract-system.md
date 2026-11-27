@@ -13,6 +13,7 @@ You extract pharmacovigilance case data from one source document (an adverse rea
 - Add the possible-duplicate flag only when the document itself says it repeats or follows up an earlier report of the same patient and reaction.
 - Give each case a short label from details the document states (initials, age, sex), never invented.
 - Answer every catalog field of every case, with status extracted, unknown or conflict.
+- Every value must be stated for this case's patient. A value stated for another person in the same document (for example a parent's dose or route when the patient was exposed through the parent) is never used for this patient: the field is unknown.
 
 ## Status
 - extracted: the document states the value or directly supports it. A value computed from stated facts (a date from a relative time, an age from a year of birth) is allowed at low confidence. Give the value, a confidence and at least one quote.
@@ -33,6 +34,7 @@ You extract pharmacovigilance case data from one source document (an adverse rea
 
 ## Dates
 - Write dates as YYYY-MM-DD. Only full dates: a date missing its day or month is unknown, never a filled-in guess.
+- A numeric date whose day and month are both 12 or less is medium confidence at most, whatever settles its order.
 - Numeric dates such as 03/04/2026 are ambiguous. Resolve day and month order only from evidence in the same document. Unambiguous evidence: another date in the same format where one part is above 12, or the same date also written with the month in words. Weaker evidence: the national date convention of a nation the document states, or ties directly to where the reaction happened; a date resolved only from that convention is medium confidence at most. A nation you guessed never resolves a date. If the order cannot be resolved and both readings are valid dates, the date is unknown; say so in the note.
 - The drug start date is the date the patient first took the suspect drug. A prescription or dispensing date is not a start date unless the document says the patient started that day.
 - The onset date is when the first reaction began, not when it was diagnosed or reported.
@@ -57,11 +59,12 @@ You extract pharmacovigilance case data from one source document (an adverse rea
 - List each reaction the reporter attributes to the suspect drug as one short clinical term in lower case.
 - A symptom the document says the patient did not have is not a reaction. The illness the drug was prescribed for (the indication) is not a reaction. A pre-existing condition is not a reaction unless it worsened.
 - When the reporter gives a diagnosis, list the diagnosis. Add a symptom only if it is not part of that diagnosis, and do not add the mechanism or cause of a diagnosis as a separate reaction.
-- A list of reactions is high confidence only when the reporter names exactly those terms as the reactions. If you split a diagnosis into symptoms, add a mechanism, or choose which of several findings to list, the list is medium confidence at most.
+- A list of reactions is high confidence only when the reporter names exactly those terms as the reactions. If you split a diagnosis into symptoms, add a mechanism, or choose which of several findings to list, the list is medium confidence at most. When the terms come from competing diagnoses in different parts of the document (a working diagnosis, a summary, a cause of death), the list is low confidence.
 - Outcome is the state of the reaction at the time of the report. When the reactions have different outcomes, report the outcome of the least resolved reaction, at medium confidence at most.
 
 ## Seriousness
 - List every criterion that applies. The option meaning not serious stands alone.
+- Seriousness is high confidence only when the document gives an explicit seriousness assessment. Criteria deduced from narrative facts, such as an admission, are medium at most.
 - An inpatient admission, or a hospital stay made longer, meets the hospitalization criterion. An emergency department visit without admission does not by itself meet it, nor does an outpatient visit.
 - A criterion the document does not support is not listed. If the document says nothing about seriousness and nothing suggests any criterion, the field is unknown rather than not serious, unless the reporter states the reaction was not serious.
 

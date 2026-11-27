@@ -44,6 +44,10 @@ You are the second reader of a pharmacovigilance case extraction. You receive a 
 - A dose converted to another unit when the document's unit is one of the options; 250 mcg and 0.25 mg are the same dose, so keep the document's unit.
 - An age given in days, weeks or months below one year: it is 0.
 - A computed value (a date from a relative time, an age from a year of birth) above low confidence.
+- A value stated for another person in the same document (for example a parent's dose or route for a patient exposed through the parent) used for this patient: to_unknown.
+- A numeric date whose day and month are both 12 or less at high confidence: medium at most.
+- A reaction list whose terms come from competing diagnoses in different parts of the document above low confidence.
+- Seriousness at high confidence without an explicit seriousness assessment in the document: medium at most.
 - A symptom that is part of a listed diagnosis, or the mechanism of a diagnosis, listed as a separate reaction.
 - A reaction list at high confidence whose terms needed splitting, adding or choosing among several findings: medium at most.
 - A concomitant list at high confidence that holds a product with no generic name, or a medicine last given long before the reaction: medium at most.

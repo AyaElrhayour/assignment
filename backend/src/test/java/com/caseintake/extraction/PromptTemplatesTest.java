@@ -50,7 +50,8 @@ class PromptTemplatesTest {
         assertThat(lower).contains("four minimum elements", "one case per patient", "verbatim", "conflict",
                 "computed", "never high", "unit", "yyyy-mm-dd", "dispensing", "concomitant", "emergency department",
                 "lower case", "not the company", "initials", "nation where the reaction occurred",
-                "least resolved", "no generic drug name", "split a diagnosis");
+                "least resolved", "no generic drug name", "split a diagnosis", "another person in the same document",
+                "both 12 or less", "competing diagnoses", "explicit seriousness assessment");
     }
 
     @Test
@@ -59,7 +60,8 @@ class PromptTemplatesTest {
         assertThat(lower).contains("contradict", "dispensing", "treat the reaction", "negated", "indication",
                 "emergency department", "dose at the time of the reaction", "case_ok", "not_a_case", "confirm",
                 "lower_confidence", "to_unknown", "to_conflict", "correct", "least resolved",
-                "no generic name", "part of a listed diagnosis");
+                "no generic name", "part of a listed diagnosis", "another person in the same document",
+                "both 12 or less", "competing diagnoses", "explicit seriousness assessment");
     }
 
     // Section ids and some option codes are ordinary words, so prose may use them; the leak to prevent is
