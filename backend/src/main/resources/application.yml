@@ -7,3 +7,7 @@ caseintake:
     requests-per-minute: 20
     max-attempts: 5
     timeout: 300s
+  paths:
+    catalog: ../catalog/field_catalog.json
+    documents: ../documents
+    out: ../out

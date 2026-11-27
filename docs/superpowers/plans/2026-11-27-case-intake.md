@@ -296,9 +296,9 @@ Notes (exact copy, asserted by tests):
   - `GET /api/documents` → `[{ "id", "title", "caseCount", "flags" }]` sorted by id; only ids with an output file
   - `GET /api/documents/{id}` → `{ "id", "title", "text", "extraction" }`; unknown id → 404 `{ "error": "not_found", "message": "No document <id>" }`; id not matching `^[A-Za-z0-9_-]+$` → 400 (path traversal guard)
   - config `caseintake.paths.{catalog,documents,out}` defaulting to `../catalog/field_catalog.json`, `../documents`, `../out` (relative to `backend/`)
-  - `TitleExtractor.title(String text)`: `Subject:` value, else `Re:` value, else first non-blank line that is not a date/`From:`/`To:` line
-- [ ] **Step 1: Failing tests:** the four responses above with temp dirs; `title` for a `Subject:` email, a `Re:` letter, a heading-only report; 404 and 400 shapes.
-- [ ] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(api): catalog and documents endpoints`.
+  - `TitleExtractor.title(String text)`: `Subject:` value, else `Re:` value, else an all-caps heading of two or more words within the first 8 lines (text after a wide gap such as `Page 1 of 3` dropped), else first non-blank line that is not a date/`From:`/`To:` line; paths bind as strings (Spring's String-to-Path conversion breaks `../` inside the jar)
+- [x] **Step 1: Failing tests:** the four responses above with temp dirs; `title` for a `Subject:` email, a `Re:` letter, a heading-only report; 404 and 400 shapes.
+- [x] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(api): catalog and documents endpoints`.
 
 ### Task 14: Frontend scaffold, API client, code-point and highlight utilities
 
