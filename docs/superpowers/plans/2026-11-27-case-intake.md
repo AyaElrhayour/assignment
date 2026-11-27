@@ -280,11 +280,16 @@ Notes (exact copy, asserted by tests):
 
 **Files:** Create `fixtures/**`, `out/*.json`; modify prompt templates / detector patterns only with general rules.
 
-- [ ] **Step 1:** `./run-pipeline.sh --only D01,D02,D03,D04,D05,D06,D07,D08`.
-- [ ] **Step 2:** `/score`. Expected: provenance 100% grounded; replay reproduces `out/`.
-- [ ] **Step 3:** Dispatch `extraction-auditor`; apply only general fixes; re-record; `/score` again. Stop when answered docs have zero wrong-at-high and the auditor finds no general fix left; record each round's score for `NOTES.md`.
-- [ ] **Step 4:** `scripts/scan-secrets.sh --all` → clean; `grep -ri "x-api-key\|authorization" fixtures` → nothing.
-- [ ] **Step 5: Commit and push** after each recording round: `chore: record fixtures and outputs (round N, score X%)`.
+- [x] **Step 1:** `./run-pipeline.sh --only D01,D02,D03,D04,D05,D06,D07,D08`.
+- [x] **Step 2:** `/score`. Expected: provenance 100% grounded; replay reproduces `out/`.
+- [x] **Step 3:** Dispatch `extraction-auditor`; apply only general fixes; re-record; `/score` again. Stop when answered docs have zero wrong-at-high and the auditor finds no general fix left; record each round's score for `NOTES.md`.
+- [x] **Step 4:** `scripts/scan-secrets.sh --all` → clean; `grep -ri "x-api-key\|authorization" fixtures` → nothing.
+- [x] **Step 5: Commit and push** after each recording round: `chore: record fixtures and outputs (round N, score X%)`.
+
+Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out/` byte for byte each round):
+- Round 1 (`9158f08`): 64/64, 0 wrong, 62/62 grounded. Audit: D08 returned 0 cases because the model sent `cases` as malformed JSON text that the parser read as empty.
+- Round 2 (`9596a4e`): 64/64, 0 wrong. Fixes: wrong-typed containers fail and retry; an unexplained empty case list is rejected; no-case reason written to flags; calibration for reaction and concomitant lists and mixed outcomes. D08 now 1 case. Audit: D04 infant borrowed the mother's dose and route.
+- Round 3 (`72537f0`): 64/64, 0 wrong, 62/62 grounded. Fixes: never use another person's value; ambiguous numeric dates, scattered reaction lists and deduced seriousness capped below high. D04 infant dose and route unknown again. Stopped: no general fix left.
 
 ### Task 13: REST API
 
