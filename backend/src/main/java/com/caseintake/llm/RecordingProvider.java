@@ -13,7 +13,13 @@ public final class RecordingProvider implements LlmProvider {
 
     @Override
     public LlmResponse complete(LlmRequest request) {
-        LlmResponse response = delegate.complete(request);
+        LlmResponse response;
+        try {
+            response = delegate.complete(request);
+        } catch (LlmException e) {
+            store.saveFailure(request, delegate.id(), e.getMessage(), promptVersion);
+            throw e;
+        }
         store.save(request, response, promptVersion);
         return response;
     }

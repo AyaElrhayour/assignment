@@ -96,6 +96,19 @@ class FixtureStoreTest {
     }
 
     @Test
+    void recordedFailureLoadsAsAnLlmException() throws Exception {
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        store.saveFailure(request("D04", "verify"), "anthropic/claude-x", "HTTP 400: bad", "pv");
+
+        JsonNode saved = MAPPER.readTree(root.resolve("D04/verify.json").toFile());
+        List<String> keys = new ArrayList<>();
+        saved.fieldNames().forEachRemaining(keys::add);
+        assertThat(keys).containsExactly("provider_model", "prompt_version", "recorded_at", "error");
+        assertThatThrownBy(() -> store.load("D04", "verify")).isInstanceOf(LlmException.class)
+                .hasMessage("recorded failure: HTTP 400: bad");
+    }
+
+    @Test
     void missingRecordingIsEmpty() {
         assertThat(new FixtureStore(root, CLOCK).load("D09", "extract")).isEmpty();
     }

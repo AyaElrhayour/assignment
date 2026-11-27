@@ -49,7 +49,7 @@ class RecordingProviderTest {
     }
 
     @Test
-    void failedCallIsNotRecorded() {
+    void failedCallIsRecordedSoReplayFailsTheSameWay() {
         AtomicInteger calls = new AtomicInteger();
         LlmProvider failing = new LlmProvider() {
             @Override
@@ -63,12 +63,25 @@ class RecordingProviderTest {
                 return "anthropic/m";
             }
         };
-        RecordingProvider recording = new RecordingProvider(failing, new FixtureStore(root, CLOCK), "pv1");
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        RecordingProvider recording = new RecordingProvider(failing, store, "pv1");
 
         assertThatThrownBy(() -> recording.complete(FixtureStoreTest.request("D01", "extract")))
-                .isInstanceOf(LlmException.class);
+                .isInstanceOf(LlmException.class).hasMessage("model did not call the tool");
         assertThat(calls).hasValue(1);
-        assertThat(root.resolve("D01")).doesNotExist();
+        assertThatThrownBy(() -> new ReplayProvider(store).complete(FixtureStoreTest.request("D01", "extract")))
+                .isInstanceOf(LlmException.class).isNotInstanceOf(MissingRecordingException.class)
+                .hasMessageContaining("model did not call the tool");
+    }
+
+    @Test
+    void laterSuccessReplacesARecordedFailure() {
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        store.saveFailure(FixtureStoreTest.request("D01", "extract"), "anthropic/m", "boom", "pv1");
+
+        store.save(FixtureStoreTest.request("D01", "extract"), FixtureStoreTest.response(), "pv1");
+
+        assertThat(store.load("D01", "extract")).isPresent();
     }
 
     @Test

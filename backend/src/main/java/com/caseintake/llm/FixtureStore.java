@@ -45,6 +45,20 @@ public final class FixtureStore {
         o.set("request", withoutCredentials(resp.rawRequest()));
         o.set("response", withoutCredentials(resp.rawResponse()));
         o.set("tool_input", resp.toolInput());
+        write(r, o);
+    }
+
+    /** A failed call is recorded too, so replay fails the same way and reproduces the live output. */
+    public void saveFailure(LlmRequest r, String providerModel, String error, String promptVersion) {
+        ObjectNode o = MAPPER.createObjectNode();
+        o.put("provider_model", providerModel);
+        o.put("prompt_version", promptVersion);
+        o.put("recorded_at", clock.instant().toString());
+        o.put("error", error);
+        write(r, o);
+    }
+
+    private void write(LlmRequest r, ObjectNode o) {
         Path file = file(r.documentId(), r.stage());
         try {
             Files.createDirectories(file.getParent());
@@ -61,6 +75,9 @@ public final class FixtureStore {
         }
         try {
             JsonNode o = MAPPER.readTree(Files.readString(file, StandardCharsets.UTF_8));
+            if (o.has("error")) {
+                throw new LlmException("recorded failure: " + o.get("error").asText());
+            }
             return Optional.of(new LlmResponse(o.path("provider_model").asText(), o.get("tool_input"),
                     o.get("request"), o.get("response"), o.path("attempts").asInt()));
         } catch (IOException e) {
