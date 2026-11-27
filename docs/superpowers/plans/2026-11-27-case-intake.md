@@ -210,7 +210,7 @@ Notes (exact copy, asserted by tests):
 - coupling: `Cited the same text as <label>, which was set to unknown.`
 - invalid status: `Model returned an invalid status <s>.`
 
-- [ ] **Step 1: Failing tests** (test catalog with made-up ids):
+- [x] **Step 1: Failing tests** (test catalog with made-up ids):
   - every catalog field appears in every case, in catalog order; field ids not in the catalog are dropped
   - lossless coercion only, confidence unchanged: `"54"` for integer → 54; `54.0` → 54; `"0.25"` for number → 0.25; `"fifty"` → unknown with validation note
   - value failing pattern/options/min/max → unknown with validation note
@@ -222,7 +222,7 @@ Notes (exact copy, asserted by tests):
   - coupling: two extracted fields with overlapping spans; one downgraded here → the other unknown with coupling note; non-overlapping fields unaffected; a field the model itself set unknown does not trigger coupling
   - no cases → `cases: []`, flags include the model's flags, and `no_reportable_case` when no model flag explains it; `case_index` is 0..n-1; label falls back to `Case <n+1>`
   - flags sorted and de-duplicated
-- [ ] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): catalog-driven post-processing with grounding and injection guard`.
+- [x] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): catalog-driven post-processing with grounding and injection guard`.
 
 ### Task 9: LLM provider, Anthropic adapter, rate limiting and retry
 
