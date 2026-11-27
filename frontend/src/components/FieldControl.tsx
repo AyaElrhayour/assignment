@@ -1,0 +1,77 @@
+import type { FieldDef, FieldResult, JsonValue } from "../api/types";
+
+interface Props {
+  field: FieldDef;
+  result: FieldResult | undefined;
+}
+
+/**
+ * Chooses the control from the catalog type alone; read-only until review actions exist. A date also shows its
+ * ISO value, because the browser renders date inputs in the local day/month order.
+ */
+export function FieldControl({ field, result }: Props) {
+  const value = result?.status === "extracted" ? result.value : undefined;
+  switch (field.type) {
+    case "coded":
+      return (
+        <select className="control" aria-label={field.label} value={typeof value === "string" ? value : ""} disabled>
+          <option value="">—</option>
+          {(field.options ?? []).map((o) => (
+            <option key={o.code} value={o.code}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      );
+    case "coded_multi": {
+      const chosen = new Set(Array.isArray(value) ? value.map(String) : []);
+      return (
+        <div className="chips" role="group" aria-label={field.label}>
+          {(field.options ?? []).map((o) => (
+            <button key={o.code} type="button" className="chip" aria-pressed={chosen.has(o.code)} disabled>
+              {o.label}
+            </button>
+          ))}
+        </div>
+      );
+    }
+    case "string_list":
+      if (Array.isArray(value) && value.length === 0) {
+        return <span className="control-empty">None</span>;
+      }
+      return (
+        <ul className="tags" aria-label={field.label}>
+          {(Array.isArray(value) ? value : []).map((item, i) => (
+            <li key={i} className="tag">
+              {String(item)}
+            </li>
+          ))}
+        </ul>
+      );
+    case "date":
+      return (
+        <span className="control-date">
+          <input className="control" type="date" aria-label={field.label} value={text(value)} readOnly />
+          {typeof value === "string" && <time dateTime={value}>{value}</time>}
+        </span>
+      );
+    case "integer":
+    case "number":
+      return (
+        <input
+          className="control control-number"
+          type="number"
+          step={field.type === "integer" ? 1 : "any"}
+          aria-label={field.label}
+          value={text(value)}
+          readOnly
+        />
+      );
+    case "string":
+      return <input className="control" type="text" aria-label={field.label} value={text(value)} readOnly />;
+  }
+}
+
+function text(value: JsonValue | undefined): string {
+  return value === undefined || value === null ? "" : String(value);
+}
