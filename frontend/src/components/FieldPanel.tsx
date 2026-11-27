@@ -1,4 +1,5 @@
 import type { Catalog, CaseOutput, FieldDef } from "../api/types";
+import { fieldRisk, type Risk } from "../lib/risk";
 import { FieldRow } from "./FieldRow";
 
 interface Props {
@@ -6,12 +7,14 @@ interface Props {
   caseOutput: CaseOutput;
   selectedFieldId: string | null;
   onSelectField: (fieldId: string) => void;
+  filter?: Risk | null;
 }
 
-export function FieldPanel({ catalog, caseOutput, selectedFieldId, onSelectField }: Props) {
+export function FieldPanel({ catalog, caseOutput, selectedFieldId, onSelectField, filter = null }: Props) {
+  const visible = (f: FieldDef) => filter === null || fieldRisk(caseOutput.fields[f.id]) === filter;
   return (
     <div className="field-panel">
-      {groups(catalog).map(({ id, label, fields }) => (
+      {groups(catalog, visible).map(({ id, label, fields }) => (
         <section key={id} className="field-section" aria-labelledby={`section-${id}`}>
           <h3 id={`section-${id}`} className="section-title">
             {label}
@@ -32,10 +35,13 @@ export function FieldPanel({ catalog, caseOutput, selectedFieldId, onSelectField
 }
 
 /** Catalog sections in catalog order; a field naming an undeclared section gets a group of its own at the end. */
-function groups(catalog: Catalog): { id: string; label: string; fields: FieldDef[] }[] {
+function groups(
+  catalog: Catalog,
+  visible: (f: FieldDef) => boolean,
+): { id: string; label: string; fields: FieldDef[] }[] {
   const declared = catalog.sections.map((s) => ({ id: s.id, label: s.label, fields: [] as FieldDef[] }));
   const byId = new Map(declared.map((group) => [group.id, group]));
-  for (const f of catalog.fields) {
+  for (const f of catalog.fields.filter(visible)) {
     let group = byId.get(f.section);
     if (!group) {
       group = { id: f.section, label: f.section, fields: [] };

@@ -1,5 +1,5 @@
 import type { CaseOutput, FieldResult } from "../api/types";
-import { risk, riskCounts } from "./risk";
+import { catalogRiskCounts, fieldRisk, risk, riskCounts } from "./risk";
 
 const extracted = (confidence?: "high" | "medium" | "low"): FieldResult => ({
   status: "extracted",
@@ -36,5 +36,13 @@ describe("riskCounts", () => {
       },
     };
     expect(riskCounts(c)).toEqual({ conflict: 1, unknown: 2, low: 1, medium: 0, high: 1 });
+  });
+});
+
+describe("catalogRiskCounts", () => {
+  it("counts catalog fields the output does not hold as unknown", () => {
+    const c: CaseOutput = { case_index: 0, label: "P", fields: { a: extracted("high") } };
+    expect(catalogRiskCounts(["a", "b"], c)).toEqual({ conflict: 0, unknown: 1, low: 0, medium: 0, high: 1 });
+    expect(fieldRisk(undefined)).toBe("unknown");
   });
 });

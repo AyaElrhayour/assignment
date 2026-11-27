@@ -1,7 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
+import { ApiError } from "./api/client";
 import { fakeApi } from "./test/fixtures";
+
+const api = () => fakeApi();
 
 beforeEach(() => {
   window.history.replaceState(null, "", "/");
@@ -9,6 +12,69 @@ beforeEach(() => {
 });
 
 describe("App", () => {
+  it("shows a loading state, then an error with a working retry when the API is down", async () => {
+    let calls = 0;
+    const api = fakeApi({
+      documents: async () => {
+        calls++;
+        if (calls === 1) {
+          throw new ApiError(0, "Cannot reach the API: Failed to fetch");
+        }
+        return fakeApi().documents();
+      },
+    });
+    render(<App api={api} />);
+    expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Cannot reach the API");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("navigation", { name: "Documents" })).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("shows a document error in the text pane with a retry, keeping the list", async () => {
+    let calls = 0;
+    const api = fakeApi({
+      document: async (id) => {
+        calls++;
+        if (calls === 1) {
+          throw new ApiError(404, "No document " + id);
+        }
+        return fakeApi().document(id);
+      },
+    });
+    window.history.replaceState(null, "", "/#/T1/0");
+    render(<App api={api} />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("No document T1");
+    expect(screen.getByRole("navigation", { name: "Documents" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "Report title" })).toBeInTheDocument();
+  });
+
+  it("filters the fields to one risk level from the summary", async () => {
+    window.history.replaceState(null, "", "/#/T1/0");
+    render(<App api={api()} />);
+    await userEvent.click(await screen.findByRole("button", { name: "1 Conflict" }));
+
+    expect(screen.getAllByTestId("field-row").map((r) => r.dataset.field)).toEqual(["f_amount"]);
+    await userEvent.click(screen.getByRole("button", { name: /^All/ }));
+    expect(screen.getAllByTestId("field-row")).toHaveLength(7);
+  });
+
+  it("warns above the text when the document holds instructions to automated systems", async () => {
+    const flagged = fakeApi({
+      document: async (id) => {
+        const d = await fakeApi().document(id);
+        return { ...d, extraction: { ...d.extraction, flags: ["possible_prompt_injection"] } };
+      },
+    });
+    window.history.replaceState(null, "", "/#/T1/0");
+    render(<App api={flagged} />);
+    expect(await screen.findByRole("note")).toHaveTextContent(/automated systems/i);
+  });
+
   it("lists the documents and opens one", async () => {
     render(<App api={fakeApi()} />);
     const list = await screen.findByRole("navigation", { name: "Documents" });

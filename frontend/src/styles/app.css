@@ -458,3 +458,133 @@ input[type="date"].control {
     display: block;
   }
 }
+
+.risk-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.risk-filter {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: background-color var(--motion), border-color var(--motion);
+}
+
+.risk-filter strong {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.risk-filter[data-risk="conflict"] strong {
+  color: var(--risk-conflict);
+}
+.risk-filter[data-risk="unknown"] strong {
+  color: var(--risk-unknown);
+}
+.risk-filter[data-risk="low"] strong {
+  color: var(--risk-low);
+}
+.risk-filter[data-risk="medium"] strong {
+  color: var(--risk-medium);
+}
+
+.risk-filter[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: var(--focus);
+  font-weight: 600;
+}
+
+.risk-filter:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.banner {
+  max-width: 46rem;
+  margin: 0 auto var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.banner-warning {
+  border: 1px solid var(--risk-low);
+  border-left-width: 4px;
+  background: var(--risk-low-bg);
+  color: var(--text);
+}
+
+.error-state {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  max-width: 32rem;
+  padding: var(--space-4);
+  border: 1px solid var(--risk-conflict);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.error-state h2 {
+  font-size: var(--text-lg);
+}
+
+.error-state p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.button {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--focus);
+  border-radius: var(--radius);
+  background: var(--focus);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-3);
+  width: min(100%, 32rem);
+  margin: var(--space-4) auto;
+}
+
+.skeleton-line {
+  display: block;
+  height: 0.9rem;
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeleton-short {
+  width: 60%;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line {
+    animation: none;
+  }
+}
+
+.no-case p {
+  margin: 0;
+}

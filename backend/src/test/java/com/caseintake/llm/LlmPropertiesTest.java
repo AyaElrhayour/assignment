@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.SystemEnvironmentPropertySource;
 import org.springframework.core.env.StandardEnvironment;
 
 class LlmPropertiesTest {
@@ -34,6 +35,21 @@ class LlmPropertiesTest {
         assertThat(p.model()).isEqualTo("claude-other");
         assertThat(p.requestsPerMinute()).isEqualTo(3);
         assertThat(p.maxTokens()).isEqualTo(16000);
+    }
+
+    @Test
+    void environmentVariablesOverrideWithEitherSpelling() {
+        StandardEnvironment env = new StandardEnvironment();
+        env.getPropertySources().replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
+                        Map.of("CASEINTAKE_LLM_MODEL", "claude-other", "CASEINTAKE_LLM_REQUESTS_PER_MINUTE", "3",
+                                "CASEINTAKE_LLM_MAXTOKENS", "99")));
+
+        LlmProperties p = LlmProperties.load(env);
+
+        assertThat(p.model()).isEqualTo("claude-other");
+        assertThat(p.requestsPerMinute()).isEqualTo(3);
+        assertThat(p.maxTokens()).isEqualTo(99);
     }
 
     @Test

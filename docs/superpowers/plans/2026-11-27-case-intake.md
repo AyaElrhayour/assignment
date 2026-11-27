@@ -336,10 +336,10 @@ Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out
 
 **Files:** Create `components/RiskSummary`, `StateViews` (Loading, ErrorState with retry, NoCases); `start.sh`; `README.md`. Tests `RiskSummary.test.tsx`, `StateViews.test.tsx`.
 
-- [ ] **Step 1: Failing tests:** risk summary shows counts per risk level and clicking a level filters the field list to it; loading skeleton while fetching; API failure shows error with a working retry (Review Focus 5); a document with `cases: []` shows the NoCases panel listing its flags; `possible_prompt_injection` flag shows a warning banner above the text.
-- [ ] **Step 2–4:** FAIL → implement → PASS.
-- [ ] **Step 5:** `start.sh`: build jar if missing, `npm ci` if `frontend/node_modules` missing, start backend (server mode, port 8080) and `npm run dev`, trap to stop both. `README.md`: the one command (`./start.sh`), `git config core.hooksPath .githooks`, live run (`cp .env.example .env`, set key, `./run-pipeline.sh`), replay (`./replay.sh [catalog]`), provider and model, tests. Verify: `env -u ANTHROPIC_API_KEY ./start.sh` then `curl localhost:8080/api/documents` and the Vite URL respond.
-- [ ] **Step 6: Commit and push** `feat: risk summary, states, one-command start, README`.
+- [x] **Step 1: Failing tests:** risk summary shows counts per risk level and clicking a level filters the field list to it; loading skeleton while fetching; API failure shows error with a working retry (Review Focus 5); a document with `cases: []` shows the NoCases panel listing its flags; `possible_prompt_injection` flag shows a warning banner above the text.
+- [x] **Step 2–4:** FAIL → implement → PASS.
+- [x] **Step 5:** `start.sh`: build jar if missing, `npm ci` if `frontend/node_modules` missing, start backend (server mode, port 8080) and `npm run dev`, trap to stop both. `README.md`: the one command (`./start.sh`), `git config core.hooksPath .githooks`, live run (`cp .env.example .env`, set key, `./run-pipeline.sh`), replay (`./replay.sh [catalog]`), provider and model, tests. Verify: `env -u ANTHROPIC_API_KEY ./start.sh` then `curl localhost:8080/api/documents` and the Vite URL respond.
+- [x] **Step 6: Commit and push** `feat: risk summary, states, one-command start, README`.
 
 ### Task 17: Core verification and NOTES.md
 

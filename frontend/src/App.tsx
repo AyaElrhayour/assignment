@@ -5,8 +5,10 @@ import { CaseTabs } from "./components/CaseTabs";
 import { DocumentList } from "./components/DocumentList";
 import { DocumentText } from "./components/DocumentText";
 import { FieldPanel } from "./components/FieldPanel";
-import { flagLabel, splitFlags } from "./lib/flags";
+import { RiskSummary } from "./components/RiskSummary";
+import { ErrorState, InjectionWarning, Loading, NoCases } from "./components/StateViews";
 import type { KeyedSpan } from "./lib/highlight";
+import { catalogRiskCounts, type Risk } from "./lib/risk";
 import { parseHash, toHash, type Selection } from "./lib/selection";
 
 type Pane = "list" | "text" | "fields";
@@ -16,22 +18,31 @@ const PANES: { id: Pane; label: string }[] = [
   { id: "fields", label: "Fields" },
 ];
 
+type Load<T> = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: T };
+
+function message(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
+}
+
 export function App({ api = defaultApi }: { api?: Api }) {
-  const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [documents, setDocuments] = useState<DocumentSummary[] | null>(null);
-  const [detail, setDetail] = useState<DocumentDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [base, setBase] = useState<Load<{ catalog: Catalog; documents: DocumentSummary[] }>>({ state: "loading" });
+  const [baseAttempt, setBaseAttempt] = useState(0);
+  const [detail, setDetail] = useState<Load<DocumentDetail> | null>(null);
+  const [detailAttempt, setDetailAttempt] = useState(0);
   const [selection, setSelection] = useState<Selection>(() => parseHash(window.location.hash));
+  const [filter, setFilter] = useState<Risk | null>(null);
   const [pane, setPane] = useState<Pane>(() => (parseHash(window.location.hash).docId ? "text" : "list"));
 
   useEffect(() => {
+    let current = true;
+    setBase({ state: "loading" });
     Promise.all([api.catalog(), api.documents()])
-      .then(([c, d]) => {
-        setCatalog(c);
-        setDocuments(d);
-      })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [api]);
+      .then(([catalog, documents]) => current && setBase({ state: "ready", data: { catalog, documents } }))
+      .catch((e: unknown) => current && setBase({ state: "error", message: message(e) }));
+    return () => {
+      current = false;
+    };
+  }, [api, baseAttempt]);
 
   useEffect(() => {
     const onHash = () => setSelection(parseHash(window.location.hash));
@@ -52,18 +63,21 @@ export function App({ api = defaultApi }: { api?: Api }) {
       return;
     }
     let current = true;
-    setDetail(null);
+    setDetail({ state: "loading" });
     api
       .document(selection.docId)
-      .then((d) => current && setDetail(d))
-      .catch((e: unknown) => current && setError(e instanceof Error ? e.message : String(e)));
+      .then((data) => current && setDetail({ state: "ready", data }))
+      .catch((e: unknown) => current && setDetail({ state: "error", message: message(e) }));
     return () => {
       current = false;
     };
-  }, [api, selection.docId]);
+  }, [api, selection.docId, detailAttempt]);
 
-  const caseOutput = detail?.extraction.cases.find((c) => c.case_index === selection.caseIndex)
-    ?? detail?.extraction.cases[0];
+  useEffect(() => setFilter(null), [selection.docId, selection.caseIndex]);
+
+  const doc = detail?.state === "ready" ? detail.data : null;
+  const caseOutput =
+    doc?.extraction.cases.find((c) => c.case_index === selection.caseIndex) ?? doc?.extraction.cases[0];
 
   const spans = useMemo<KeyedSpan[]>(
     () =>
@@ -85,20 +99,22 @@ export function App({ api = defaultApi }: { api?: Api }) {
   );
   const selectField = useCallback((fieldId: string) => setSelection((s) => ({ ...s, fieldId })), []);
 
-  if (error) {
+  if (base.state !== "ready") {
     return (
       <main className="app app-message">
-        <p role="alert">{error}</p>
+        {base.state === "loading" ? (
+          <Loading label="Loading documents" />
+        ) : (
+          <ErrorState
+            title="Could not load the documents"
+            message={base.message}
+            onRetry={() => setBaseAttempt((n) => n + 1)}
+          />
+        )}
       </main>
     );
   }
-  if (!catalog || !documents) {
-    return (
-      <main className="app app-message">
-        <p>Loading…</p>
-      </main>
-    );
-  }
+  const { catalog, documents } = base.data;
 
   return (
     <div className="app" data-pane={pane}>
@@ -111,61 +127,61 @@ export function App({ api = defaultApi }: { api?: Api }) {
       </div>
       <aside className="pane pane-list">
         <h1 className="app-title">Case review</h1>
-        <DocumentList documents={documents} selectedId={selection.docId} onSelect={selectDocument} />
+        {documents.length === 0 ? (
+          <p className="placeholder">No extracted documents yet. Run ./replay.sh to build them.</p>
+        ) : (
+          <DocumentList documents={documents} selectedId={selection.docId} onSelect={selectDocument} />
+        )}
       </aside>
       <main className="pane pane-text">
-        {detail ? (
+        {!detail && <p className="placeholder">Choose a document to review.</p>}
+        {detail?.state === "loading" && <Loading label="Loading document" />}
+        {detail?.state === "error" && (
+          <ErrorState
+            title="Could not load this document"
+            message={detail.message}
+            onRetry={() => setDetailAttempt((n) => n + 1)}
+          />
+        )}
+        {doc && (
           <>
             <header className="doc-header">
-              <h2>{detail.title}</h2>
-              <span className="doc-id">{detail.id}</span>
+              <h2>{doc.title}</h2>
+              <span className="doc-id">{doc.id}</span>
             </header>
-            <DocumentText text={detail.text} spans={spans} activeKey={selection.fieldId} />
+            <InjectionWarning flags={doc.extraction.flags} />
+            <DocumentText text={doc.text} spans={spans} activeKey={selection.fieldId} />
           </>
-        ) : (
-          <p className="placeholder">{selection.docId ? "Loading…" : "Choose a document to review."}</p>
         )}
       </main>
       <section className="pane pane-fields" aria-label="Fields">
-        {detail && (
+        {doc && (
           <>
-            <CaseTabs
-              cases={detail.extraction.cases}
-              selectedIndex={caseOutput?.case_index ?? 0}
-              onSelect={selectCase}
-            />
+            <CaseTabs cases={doc.extraction.cases} selectedIndex={caseOutput?.case_index ?? 0} onSelect={selectCase} />
             {caseOutput ? (
-              <FieldPanel
-                catalog={catalog}
-                caseOutput={caseOutput}
-                selectedFieldId={selection.fieldId}
-                onSelectField={selectField}
-              />
+              <>
+                <RiskSummary
+                  counts={catalogRiskCounts(
+                    catalog.fields.map((f) => f.id),
+                    caseOutput,
+                  )}
+                  filter={filter}
+                  onFilter={setFilter}
+                />
+                <FieldPanel
+                  catalog={catalog}
+                  caseOutput={caseOutput}
+                  selectedFieldId={selection.fieldId}
+                  onSelectField={selectField}
+                  filter={filter}
+                />
+              </>
             ) : (
-              <NoCase flags={detail.extraction.flags} />
+              <NoCases flags={doc.extraction.flags} />
             )}
           </>
         )}
       </section>
-    </div>
-  );
-}
-
-function NoCase({ flags }: { flags: string[] }) {
-  const { codes, reason } = splitFlags(flags);
-  return (
-    <div className="no-case">
-      <h3>No reportable case</h3>
-      {reason && <p className="no-case-reason">{reason}</p>}
-      {codes.length > 0 && (
-        <ul className="flags">
-          {codes.map((f) => (
-            <li key={f} className="flag">
-              {flagLabel(f)}
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   );
 }

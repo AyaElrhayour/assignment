@@ -18,3 +18,16 @@ export function riskCounts(c: CaseOutput): Record<Risk, number> {
   }
   return counts;
 }
+
+/** A catalog field the output does not hold is as risky as an unknown one. */
+export function fieldRisk(field: FieldResult | undefined): Risk {
+  return field ? risk(field) : "unknown";
+}
+
+export function catalogRiskCounts(fieldIds: string[], c: CaseOutput): Record<Risk, number> {
+  const counts: Record<Risk, number> = { conflict: 0, unknown: 0, low: 0, medium: 0, high: 0 };
+  for (const id of fieldIds) {
+    counts[fieldRisk(c.fields[id])]++;
+  }
+  return counts;
+}
