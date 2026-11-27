@@ -13,7 +13,7 @@ if [[ ! -d frontend/node_modules ]]; then
   (cd frontend && npm ci --no-audit --no-fund)
 fi
 
-(cd backend && exec env -u ANTHROPIC_API_KEY java -jar target/case-intake.jar) &
+(cd backend && exec env -u ANTHROPIC_API_KEY -u GEMINI_API_KEY java -jar target/case-intake.jar) &
 backend=$!
 trap 'kill "$backend" 2>/dev/null || true' EXIT INT TERM
 

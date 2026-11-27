@@ -11,5 +11,5 @@ if [[ ! -f "$jar" ]] || [[ -n "$(find backend/src/main backend/pom.xml -newer "$
   (cd backend && ./mvnw -q -DskipTests package)
 fi
 
-env -u ANTHROPIC_API_KEY java -jar "$jar" pipeline --mode replay \
+env -u ANTHROPIC_API_KEY -u GEMINI_API_KEY java -jar "$jar" pipeline --mode replay \
   --docs documents --catalog "$catalog" --out out --fixtures fixtures

@@ -36,16 +36,26 @@ cp .env.example .env              # then put your key in .env (git-ignored)
 ./run-pipeline.sh --only D01,D02  # some documents
 ```
 
-The key is read only from the `ANTHROPIC_API_KEY` environment variable (`run-pipeline.sh` loads `.env` if present).
-Each document is sent twice, to extract and then to verify. Every exchange is recorded under
-`fixtures/<doc>/<stage>.json` without headers or key, and `out/` is rewritten. Calls are rate-limited client side and
-retried with backoff on 429, 529, 5xx and timeouts, honouring `retry-after`.
+The key is read only from the environment (`run-pipeline.sh` loads `.env` if present): `GEMINI_API_KEY` for Gemini,
+`ANTHROPIC_API_KEY` for Anthropic. Each document is sent twice, to extract and then to verify. Every exchange is
+recorded under `fixtures/<doc>/<stage>.json` without headers or key, and `out/` is rewritten. Calls are rate-limited
+client side and retried with backoff on 429, 5xx and timeouts, honouring the delay the provider asks for.
 
 ## Provider and model
 
-Anthropic, model `claude-sonnet-5-5`, behind the `LlmProvider` interface. Settings live in
-`backend/src/main/resources/application.yml` and can be overridden by environment variables, for example
-`CASEINTAKE_LLM_MODEL`, `CASEINTAKE_LLM_REQUESTS_PER_MINUTE`, `CASEINTAKE_LLM_MAX_TOKENS`.
+The provider sits behind the `LlmProvider` interface; switching is configuration only. Two adapters exist:
+
+| `caseintake.llm.provider` | Model | Key variable | Base URL |
+|---|---|---|---|
+| `gemini` (default) | `gemini-3.6-flash` | `GEMINI_API_KEY` | `https://generativelanguage.googleapis.com` |
+| `anthropic` | `claude-sonnet-5-5` | `ANTHROPIC_API_KEY` | `https://api.anthropic.com` |
+
+Settings live in `backend/src/main/resources/application.yml`. Environment variables override them, for example
+`CASEINTAKE_LLM_PROVIDER=anthropic CASEINTAKE_LLM_MODEL=claude-sonnet-5-5 CASEINTAKE_LLM_BASE_URL=https://api.anthropic.com
+CASEINTAKE_LLM_REQUESTS_PER_MINUTE=20`. The Gemini default of 5 requests per minute suits the free tier.
+
+The committed `fixtures/` record which provider and model produced each output (`provider_model`); replay uses the
+recordings, so it needs neither provider.
 
 ## Tests
 

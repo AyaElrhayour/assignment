@@ -1,7 +1,7 @@
 {
   "document_id" : "S03",
   "catalog_version" : "1.0",
-  "model" : "anthropic/claude-sonnet-5-5",
+  "model" : "gemini/gemini-3.6-flash",
   "flags" : [ "unsupported_format" ],
   "cases" : [ ]
 }

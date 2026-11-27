@@ -1,10 +1,10 @@
 caseintake:
   llm:
-    provider: anthropic
-    model: claude-sonnet-5-5
-    base-url: https://api.anthropic.com
+    provider: gemini
+    model: gemini-3.6-flash
+    base-url: https://generativelanguage.googleapis.com
     max-tokens: 16000
-    requests-per-minute: 20
+    requests-per-minute: 5
     max-attempts: 5
     timeout: 300s
   paths:

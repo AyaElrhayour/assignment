@@ -15,11 +15,11 @@ class LlmPropertiesTest {
     void defaultsComeFromApplicationYml() {
         LlmProperties p = LlmProperties.load(new StandardEnvironment());
 
-        assertThat(p.provider()).isEqualTo("anthropic");
-        assertThat(p.model()).isEqualTo("claude-sonnet-5-5");
-        assertThat(p.baseUrl()).isEqualTo("https://api.anthropic.com");
+        assertThat(p.provider()).isEqualTo("gemini");
+        assertThat(p.model()).isEqualTo("gemini-3.6-flash");
+        assertThat(p.baseUrl()).isEqualTo("https://generativelanguage.googleapis.com");
         assertThat(p.maxTokens()).isEqualTo(16000);
-        assertThat(p.requestsPerMinute()).isEqualTo(20);
+        assertThat(p.requestsPerMinute()).isEqualTo(5);
         assertThat(p.maxAttempts()).isEqualTo(5);
         assertThat(p.timeout()).isEqualTo(Duration.ofSeconds(300));
     }
