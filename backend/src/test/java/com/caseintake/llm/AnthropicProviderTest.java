@@ -98,7 +98,7 @@ class AnthropicProviderTest {
         LlmResponse r = provider.complete(request());
 
         assertThat(r.toolInput().has("cases")).isTrue();
-        assertThat(r.providerModel()).isEqualTo("claude-test-2026");
+        assertThat(r.providerModel()).isEqualTo("anthropic/claude-test-2026");
         assertThat(r.rawResponse().get("id").asText()).isEqualTo("msg_1");
         assertThat(r.attempts()).isEqualTo(1);
     }

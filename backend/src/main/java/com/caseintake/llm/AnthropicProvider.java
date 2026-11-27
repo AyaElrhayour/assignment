@@ -40,11 +40,11 @@ public final class AnthropicProvider implements LlmProvider {
         this.retry = retry;
     }
 
-    public static AnthropicProvider fromEnvironment(LlmProperties props) {
+    public static AnthropicProvider create(LlmProperties props, String apiKey) {
         HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(props.timeout());
-        return new AnthropicProvider(props, System.getenv(KEY_VARIABLE),
+        return new AnthropicProvider(props, apiKey,
                 RestClient.builder().requestFactory(factory).build(),
                 new RateLimiter(props.requestsPerMinute(), Clock.systemUTC(), Sleeper.REAL),
                 new RetryPolicy(props.maxAttempts(), Duration.ofSeconds(2), Duration.ofSeconds(60), Sleeper.REAL,
@@ -65,7 +65,8 @@ public final class AnthropicProvider implements LlmProvider {
             limiter.acquire();
             return send(body);
         });
-        return new LlmResponse(response.path("model").asText(props.model()), toolInput(response, request.tool()),
+        String model = props.provider() + "/" + response.path("model").asText(props.model());
+        return new LlmResponse(model, toolInput(response, request.tool()),
                 body, response, attempts.get());
     }
 

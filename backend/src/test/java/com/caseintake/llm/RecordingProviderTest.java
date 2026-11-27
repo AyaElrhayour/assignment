@@ -1,0 +1,97 @@
+package com.caseintake.llm;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
+
+class RecordingProviderTest {
+    private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-27T10:00:00Z"), ZoneOffset.UTC);
+
+    @TempDir
+    Path root;
+
+    @Test
+    void recordsEverySuccessfulCallAndPassesItThrough() {
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        LlmProvider delegate = new LlmProvider() {
+            @Override
+            public LlmResponse complete(LlmRequest r) {
+                return FixtureStoreTest.response();
+            }
+
+            @Override
+            public String id() {
+                return "anthropic/claude-x";
+            }
+        };
+        RecordingProvider recording = new RecordingProvider(delegate, store, "pv1");
+
+        LlmResponse r = recording.complete(FixtureStoreTest.request("D01", "extract"));
+
+        assertThat(r).isEqualTo(FixtureStoreTest.response());
+        assertThat(recording.id()).isEqualTo("anthropic/claude-x");
+        assertThat(store.load("D01", "extract")).isPresent();
+    }
+
+    @Test
+    void failedCallIsNotRecorded() {
+        AtomicInteger calls = new AtomicInteger();
+        LlmProvider failing = new LlmProvider() {
+            @Override
+            public LlmResponse complete(LlmRequest r) {
+                calls.incrementAndGet();
+                throw new LlmException("model did not call the tool");
+            }
+
+            @Override
+            public String id() {
+                return "anthropic/m";
+            }
+        };
+        RecordingProvider recording = new RecordingProvider(failing, new FixtureStore(root, CLOCK), "pv1");
+
+        assertThatThrownBy(() -> recording.complete(FixtureStoreTest.request("D01", "extract")))
+                .isInstanceOf(LlmException.class);
+        assertThat(calls).hasValue(1);
+        assertThat(root.resolve("D01")).doesNotExist();
+    }
+
+    @Test
+    void liveExchangeRecordedThroughTheAnthropicProviderHoldsNoKey() throws Exception {
+        String key = "test-key-value-not-secret";
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("https://api.example.test/v1/messages")).andRespond(withSuccess("""
+                {"id":"msg_1","model":"claude-x","stop_reason":"tool_use","content":[
+                  {"type":"tool_use","id":"t","name":"record_extraction","input":{"cases":[]}}]}""",
+                MediaType.APPLICATION_JSON));
+        RecordingSleeper sleeper = new RecordingSleeper();
+        LlmProperties props = new LlmProperties("anthropic", "claude-x", "https://api.example.test", 100, 100, 2,
+                Duration.ofSeconds(5));
+        AnthropicProvider live = new AnthropicProvider(props, key, builder.build(),
+                new RateLimiter(100, sleeper, sleeper),
+                new RetryPolicy(2, Duration.ofMillis(1), Duration.ofMillis(2), sleeper, new Random(1)));
+
+        new RecordingProvider(live, new FixtureStore(root, CLOCK), "pv1")
+                .complete(FixtureStoreTest.request("D01", "extract"));
+
+        String saved = Files.readString(root.resolve("D01/extract.json"));
+        assertThat(saved).doesNotContain(key).doesNotContainIgnoringCase("x-api-key")
+                .doesNotContainIgnoringCase("authorization").contains("\"provider_model\" : \"anthropic/claude-x\"");
+    }
+}

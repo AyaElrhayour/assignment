@@ -248,10 +248,10 @@ Notes (exact copy, asserted by tests):
   - `final class FixtureStore { FixtureStore(Path root); void save(LlmRequest r, LlmResponse resp, String promptVersion); Optional<LlmResponse> load(String docId, String stage); }`
   - `RecordingProvider(LlmProvider delegate, FixtureStore store, String promptVersion) implements LlmProvider`
   - `ReplayProvider(FixtureStore store) implements LlmProvider` throws `MissingRecordingException(docId, stage)` when absent; never touches the network
-  - `ProviderFactory.create(LlmProperties p, Mode mode, Path fixtures)`; `enum Mode { LIVE, REPLAY }`
+  - `ProviderFactory.create(LlmProperties p, Mode mode, Path fixtures, String promptVersion)` (the recording needs the prompt version); `provider_model` is provider-qualified (`anthropic/<model>`), so replay reproduces the output's `model`; `enum Mode { LIVE, REPLAY }`
 
-- [ ] **Step 1: Failing tests:** save then load returns equal `toolInput` and `providerModel`; saved file contains no `x-api-key`/`authorization` and not the configured key; replay of a missing stage throws `MissingRecordingException`; replay ignores the request content (a different `system` text still returns the recording).
-- [ ] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): fixture recording and replay providers`.
+- [x] **Step 1: Failing tests:** save then load returns equal `toolInput` and `providerModel`; saved file contains no `x-api-key`/`authorization` and not the configured key; replay of a missing stage throws `MissingRecordingException`; replay ignores the request content (a different `system` text still returns the recording).
+- [x] **Step 2–5:** FAIL → implement → PASS → commit and push `feat(backend): fixture recording and replay providers`.
 
 ### Task 11: Document pipeline, CLI and replay.sh
 
