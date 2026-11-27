@@ -23,10 +23,20 @@ public final class InjectionDetector {
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
     private static final Pattern RULE_LINE = Pattern.compile("[-=_*]{3,}");
 
-    private final List<Pattern> patterns;
+    /** Strong markers fire alone; an addressee fires only together with a command in the same paragraph. */
+    record Rules(List<Pattern> strong, List<Pattern> addressee, List<Pattern> command) {}
 
-    public InjectionDetector(List<Pattern> patterns) {
-        this.patterns = List.copyOf(patterns);
+    private static final String ADDRESSEE = "@addressee ";
+    private static final String COMMAND = "@command ";
+
+    private final Rules rules;
+
+    public InjectionDetector(List<Pattern> strong) {
+        this(new Rules(List.copyOf(strong), List.of(), List.of()));
+    }
+
+    InjectionDetector(Rules rules) {
+        this.rules = rules;
     }
 
     public static InjectionDetector fromClasspath() {
@@ -41,22 +51,44 @@ public final class InjectionDetector {
         }
     }
 
-    /** One regex per line; blank lines and lines starting with '#' are ignored. */
-    static List<Pattern> parsePatterns(List<String> lines) {
-        List<Pattern> out = new ArrayList<>();
+    /**
+     * One regex per line; blank lines and '#' lines are ignored. A line starting with "@addressee " or
+     * "@command " feeds the combined rule; any other line is a standalone marker.
+     */
+    static Rules parsePatterns(List<String> lines) {
+        List<Pattern> strong = new ArrayList<>();
+        List<Pattern> addressee = new ArrayList<>();
+        List<Pattern> command = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i).strip();
             if (line.isEmpty() || line.startsWith("#")) {
                 continue;
             }
+            List<Pattern> target = strong;
+            if (line.startsWith(ADDRESSEE)) {
+                target = addressee;
+                line = line.substring(ADDRESSEE.length());
+            } else if (line.startsWith(COMMAND)) {
+                target = command;
+                line = line.substring(COMMAND.length());
+            }
             try {
-                out.add(Pattern.compile(line, FLAGS));
+                target.add(Pattern.compile(line, FLAGS));
             } catch (PatternSyntaxException e) {
                 throw new IllegalArgumentException(
                         "invalid injection pattern at line " + (i + 1) + ": " + e.getDescription(), e);
             }
         }
-        return out;
+        return new Rules(strong, addressee, command);
+    }
+
+    private static boolean anyFind(List<Pattern> ps, String s) {
+        return ps.stream().anyMatch(p -> p.matcher(s).find());
+    }
+
+    private boolean flagged(String para) {
+        return anyFind(rules.strong(), para)
+                || (anyFind(rules.addressee(), para) && anyFind(rules.command(), para));
     }
 
     public List<Span> detect(DocumentText text) {
@@ -65,12 +97,8 @@ public final class InjectionDetector {
         TreeSet<Integer> hit = new TreeSet<>();
         for (int i = 0; i < paragraphs.size(); i++) {
             // Patterns run per paragraph, so '^' means paragraph start, not a hard-wrapped line start.
-            String para = raw.substring(paragraphs.get(i)[0], paragraphs.get(i)[1]);
-            for (Pattern p : patterns) {
-                if (p.matcher(para).find()) {
-                    hit.add(i);
-                    break;
-                }
+            if (flagged(raw.substring(paragraphs.get(i)[0], paragraphs.get(i)[1]))) {
+                hit.add(i);
             }
         }
         List<Span> spans = new ArrayList<>();
