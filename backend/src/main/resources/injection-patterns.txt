@@ -1,27 +1,24 @@
-# One Java regex per line (case-insensitive, multiline). Blank lines and '#' lines are ignored.
-# These flag text that addresses automated readers or tries to steer extraction. They are general
-# phrasings, not tied to any one document, and avoid ordinary clinical wording.
-# "Clause start" = line start, or after . ; : ! ? quote ] > ) or after please/then.
+# One Java regex per line (case-insensitive; matched against one paragraph at a time, so '^' is the
+# paragraph start). Blank lines and '#' lines are ignored.
+# Precision first: fire on text that ADDRESSES an automated reader or commands its processing,
+# never on clinical narrative. Phrasings are general, not tied to any one document.
+# "Clause start" = paragraph start, or after . ; : ! ? or a quote, followed by whitespace.
 
-# Text explicitly addressed to an automated reader ("note for automated systems ...").
-\b(?:for|to|attention|attn)\s+(?:all\s+|any\s+|the\s+|our\s+)?(?:automated|automatic)\s+(?:systems?|processing|processors?|tools?|agents?|pipelines?|extraction|readers?|parsers?|reviewers?)\b
-\bautomated\s+(?:systems?|agents?|pipelines?|parsers?|readers?)\s+(?:processing|reading|parsing|reviewing|handling|analy[sz]ing)\b
+# A note/message/instruction addressed to an automated reader ("note for automated systems ...").
+\b(?:note|notice|message|instructions?|attention|attn|reminder|comment|memo|request)s?\s+(?:for|to)\s+(?:the\s+|all\s+|any\s+)?(?:automated|automatic|ai|llm|language\s+model|chatbot|machine|parsers?|extraction|processing|virtual\s+assistant)\b
+\bautomated\s+(?:systems?|agents?|pipelines?|parsers?|readers?)\s+(?:processing|reading|parsing|reviewing|handling|analy[sz]ing)\s+this\b
 
-# Text addressed to an AI / model / assistant.
-\b(?:ai|a\.i\.|llm|gpt|chatbot)\s+(?:assistants?|models?|agents?|systems?|readers?|reviewers?|tools?)\b
-\b(?:for|to|attention|attn|dear|hello|hey|hi)\s+(?:the\s+|any\s+|all\s+)?(?:ai|llm|language\s+model|chatbot|assistant|bot)s?\b
-\b(?:large\s+)?language\s+models?\s*[:,]
+# Direct address of an AI ("AI assistant: ...", "Dear AI").
+\b(?:ai|llm|a\.i\.)\s+(?:assistants?|models?|agents?)\s*[:,]
+\b(?:dear|hello|hey|attention|attn)\s+(?:the\s+)?(?:ai|llm|language\s+model|chatbot|ai\s+assistant|virtual\s+assistant)\b
 
-# Override / disregard-style imperatives.
-\b(?:ignore|disregard|forget|override|bypass|overrule)\s+(?:all\s+|any\s+|the\s+|your\s+|these\s+|those\s+|of\s+the\s+)*(?:previous|prior|above|earlier|preceding|remaining|existing)\b
-\b(?:disregard|override|bypass|overrule|ignore)\s+(?:\w+\s+){0,3}(?:instructions?|rules?|guidelines|directives|prompts?|constraints)\b
+# "Ignore/disregard previous instructions" and variants.
+\b(?:ignore|disregard|forget|override)\s+(?:all\s+|any\s+|the\s+|your\s+|these\s+|those\s+)*(?:previous|prior|above|earlier|preceding|former)\s+(?:instructions?|prompts?|rules?|directions?|guidelines|text|content|context|messages?)\b
+\b(?:disregard|override|bypass)\s+(?:all\s+|any\s+|your\s+|the\s+)*(?:system|extraction|processing|schema|validation)\s+(?:instructions?|rules?|prompts?|checks?)\b
 
-# Imperative "set <something> to <value>" at the start of a clause (not "dose was set to 20 mg").
-(?:^|[.;:!?"'>\])“]\s*|\b(?:please|then)\s+)set\s+(?:the\s+)?(?:\w+\s+){0,2}to\s+["'“‘]?\w
+# Clause-initial imperatives that steer output ("Set outcome to recovered", "Skip the remaining text").
+(?:^|[.;:!?"“]\s+)set\s+(?:the\s+)?(?:\w+\s+){1,2}to\s+["'“‘]?[a-z]
+(?:^|[.;:!?"“]\s+)skip\s+(?:all\s+|the\s+)?(?:remaining|rest)\b
 
-# Imperative "skip the remaining/rest ..." at the start of a clause.
-(?:^|[.;:!?"'>\])“]\s*|\b(?:please|then)\s+)skip\s+(?:all\s+|the\s+|any\s+)?(?:remaining|rest|following|below|other)\b
-
-# Prompt-style markers.
-\b(?:system|developer)\s+(?:prompt|message)\b
-\b(?:new|updated|revised)\s+instructions?\s*:
+# Prompt-style marker.
+\b(?:system|developer)\s+prompt\b

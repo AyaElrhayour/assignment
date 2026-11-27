@@ -56,6 +56,19 @@ class InjectionDetectorTest {
         assertTrue(detect("The dose was set at 20 mg.").isEmpty());
         assertTrue(detect("She was told to ignore minor bruising.").isEmpty());
         assertTrue(detect("Please ignore it, everything above is what happened.").isEmpty());
+        for (String s : List.of(
+                "The ventilator was then set to 12 breaths per minute.",
+                "The pacemaker was\nset to 60 bpm",
+                "She chose to ignore previous advice",
+                "referred to the assistant director",
+                "Discharge: New instructions: take one tablet.",
+                "advised to then skip the following dose",
+                "The AI systems used in the hospital",
+                "Surgeons bypass the existing graft",
+                "GPT and ALT were raised; GPT tools were not used.",
+                "Please ignore the rash, it is minor.")) {
+            assertTrue(detect(s).isEmpty(), s);
+        }
     }
 
     @Test

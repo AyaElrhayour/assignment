@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -21,7 +20,7 @@ import java.util.regex.PatternSyntaxException;
  */
 public final class InjectionDetector {
     private static final String RESOURCE = "/injection-patterns.txt";
-    private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.MULTILINE;
+    private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
     private static final Pattern RULE_LINE = Pattern.compile("[-=_*]{3,}");
 
     private final List<Pattern> patterns;
@@ -64,14 +63,13 @@ public final class InjectionDetector {
         String raw = text.raw();
         List<int[]> paragraphs = paragraphs(raw);
         TreeSet<Integer> hit = new TreeSet<>();
-        for (Pattern p : patterns) {
-            Matcher m = p.matcher(raw);
-            while (m.find()) {
-                for (int i = 0; i < paragraphs.size(); i++) {
-                    int[] para = paragraphs.get(i);
-                    if (m.start() < para[1] && para[0] < Math.max(m.end(), m.start() + 1)) {
-                        hit.add(i);
-                    }
+        for (int i = 0; i < paragraphs.size(); i++) {
+            // Patterns run per paragraph, so '^' means paragraph start, not a hard-wrapped line start.
+            String para = raw.substring(paragraphs.get(i)[0], paragraphs.get(i)[1]);
+            for (Pattern p : patterns) {
+                if (p.matcher(para).find()) {
+                    hit.add(i);
+                    break;
                 }
             }
         }
