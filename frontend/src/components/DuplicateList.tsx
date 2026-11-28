@@ -2,12 +2,20 @@ import type { DuplicateGroup } from "../api/types";
 
 interface Props {
   groups: DuplicateGroup[];
+  error?: string | null;
   selected: [string, string] | null;
   onSelect: (pair: [string, string]) => void;
 }
 
-export function DuplicateList({ groups, selected, onSelect }: Props) {
+export function DuplicateList({ groups, error, selected, onSelect }: Props) {
   const pairs = groups.filter((g) => g.document_ids.length >= 2);
+  if (error) {
+    return (
+      <p className="dup-list dup-error" role="status">
+        Possible duplicates could not be loaded: {error}
+      </p>
+    );
+  }
   if (pairs.length === 0) {
     return null;
   }

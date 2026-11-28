@@ -46,7 +46,7 @@ function isNarrow(): boolean {
 
 export function App({ api = defaultApi }: { api?: Api }) {
   const [base, setBase] = useState<
-    Load<{ catalog: Catalog; documents: DocumentSummary[]; duplicates: DuplicateGroup[] }>
+    Load<{ catalog: Catalog; documents: DocumentSummary[]; duplicates: DuplicateGroup[]; duplicatesError: string | null }>
   >({ state: "loading" });
   const [comparison, setComparison] = useState<Load<[DocumentDetail, DocumentDetail]> | null>(null);
   const [compareAttempt, setCompareAttempt] = useState(0);
@@ -56,15 +56,24 @@ export function App({ api = defaultApi }: { api?: Api }) {
   const [selection, setSelection] = useState<Selection>(() => parseHash(window.location.hash));
   const [filter, setFilter] = useState<Risk | null>(null);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [pane, setPane] = useState<Pane>(() => (parseHash(window.location.hash).docId ? "text" : "list"));
 
   useEffect(() => {
     let current = true;
     setBase({ state: "loading" });
-    Promise.all([api.catalog(), api.documents(), api.duplicates().catch(() => ({ groups: [] }))])
+    const duplicates = api
+      .duplicates()
+      .then((d) => ({ groups: d.groups, error: null }))
+      .catch((e: unknown) => ({ groups: [], error: message(e) }));
+    Promise.all([api.catalog(), api.documents(), duplicates])
       .then(
-        ([catalog, documents, duplicates]) =>
-          current && setBase({ state: "ready", data: { catalog, documents, duplicates: duplicates.groups } }),
+        ([catalog, documents, dup]) =>
+          current &&
+          setBase({
+            state: "ready",
+            data: { catalog, documents, duplicates: dup.groups, duplicatesError: dup.error },
+          }),
       )
       .catch((e: unknown) => current && setBase({ state: "error", message: message(e) }));
     return () => {
@@ -204,9 +213,10 @@ export function App({ api = defaultApi }: { api?: Api }) {
       selectField(order[at <= 0 ? (at === -1 ? order.length - 1 : 0) : at - 1]!);
     } else if ((e.key === "a" || e.key === "r") && selection.fieldId) {
       const fieldId = selection.fieldId;
+      setNotice(null);
       reviewField(fieldId, e.key === "a" ? "accept" : "reject")
         .then(() => next && next !== fieldId && selectField(next))
-        .catch(() => undefined);
+        .catch((err: unknown) => setNotice(`The decision could not be saved: ${message(err)}`));
     } else {
       return;
     }
@@ -234,7 +244,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
       </main>
     );
   }
-  const { catalog, documents, duplicates } = base.data;
+  const { catalog, documents, duplicates, duplicatesError } = base.data;
   const fieldIds = catalog.fields.map((f) => f.id);
 
   return (
@@ -257,7 +267,12 @@ export function App({ api = defaultApi }: { api?: Api }) {
         ) : (
           <DocumentList documents={documents} selectedId={selection.docId} onSelect={selectDocument} />
         )}
-        <DuplicateList groups={duplicates} selected={selection.compare} onSelect={selectComparison} />
+        <DuplicateList
+          groups={duplicates}
+          error={duplicatesError}
+          selected={selection.compare}
+          onSelect={selectComparison}
+        />
       </aside>
       {selection.compare ? (
         <main className="pane pane-compare">
@@ -310,6 +325,11 @@ export function App({ api = defaultApi }: { api?: Api }) {
         )}
       </main>
       <section className="pane pane-fields" aria-label="Fields">
+        {notice && (
+          <p className="field-error notice" role="alert">
+            {notice}
+          </p>
+        )}
         {!detail && <p className="placeholder">Choose a document to see its fields.</p>}
         {detail?.state === "loading" && <Loading label="Loading fields" />}
         {doc && (

@@ -23,4 +23,9 @@ describe("DuplicateList", () => {
     await userEvent.click(link);
     expect(onSelect).toHaveBeenCalledWith(["S01", "S02"]);
   });
+
+  it("shows an error instead of an empty list when loading failed", () => {
+    render(<DuplicateList groups={[]} error="Request failed with status 500" selected={null} onSelect={vi.fn()} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Possible duplicates could not be loaded");
+  });
 });

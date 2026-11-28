@@ -1,3 +1,10 @@
+export const FLAG = {
+  noAdverseEvent: "no_adverse_event",
+  possiblePromptInjection: "possible_prompt_injection",
+  unsupportedFormat: "unsupported_format",
+  extractionFailed: "extraction_failed",
+} as const;
+
 const REASON_PREFIX = "no_case_reason:";
 
 export interface SplitFlags {

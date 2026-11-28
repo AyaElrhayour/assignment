@@ -1000,3 +1000,16 @@ tr[data-compare="missing"] .compare-result {
     grid-template-columns: 1fr;
   }
 }
+
+.dup-error {
+  font-size: var(--text-xs);
+  color: var(--risk-conflict);
+}
+
+.notice {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--risk-conflict);
+  border-radius: var(--radius);
+  background: var(--risk-conflict-bg);
+}

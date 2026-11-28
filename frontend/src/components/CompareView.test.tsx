@@ -49,4 +49,24 @@ describe("CompareView", () => {
     expect(row("f_items")).toHaveAttribute("data-compare", "missing");
     expect(screen.getByText(/4 match · 1 differ · 2 not in both/)).toBeInTheDocument();
   });
+
+  it("compares the pair of cases that match best when a document has several", () => {
+    const twoCases: DocumentDetail = {
+      ...other,
+      extraction: {
+        ...other.extraction,
+        cases: [
+          {
+            case_index: 0,
+            label: "Someone else",
+            fields: { f_name: { status: "extracted", value: "Bo", confidence: "high", provenance: [] } },
+          },
+          { ...other.extraction.cases[0]!, case_index: 1, label: "Ann again" },
+        ],
+      },
+    };
+    render(<CompareView catalog={catalog} a={detail} b={twoCases} group={group} />);
+    expect(screen.getByText(/4 match · 1 differ · 2 not in both/)).toBeInTheDocument();
+    expect(screen.getByText(/Ann, 54 and Ann again/)).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,4 @@
-import type { Catalog, DocumentDetail, DuplicateGroup } from "../api/types";
+import type { CaseOutput, Catalog, DocumentDetail, DuplicateGroup } from "../api/types";
 import { compareField, displayValue, type Comparison } from "../lib/compareValues";
 import { fieldGroups } from "../lib/fieldOrder";
 import { DocumentText } from "./DocumentText";
@@ -13,8 +13,7 @@ interface Props {
 const LABELS: Record<Comparison, string> = { match: "Match", differ: "Differs", missing: "Not in both" };
 
 export function CompareView({ catalog, a, b, group }: Props) {
-  const caseA = a.extraction.cases[0];
-  const caseB = b.extraction.cases[0];
+  const [caseA, caseB] = bestPair(catalog, a.extraction.cases, b.extraction.cases);
   const rows = fieldGroups(catalog, () => true).flatMap((g) =>
     g.fields.map((f) => {
       const ra = caseA?.fields[f.id];
@@ -33,6 +32,7 @@ export function CompareView({ catalog, a, b, group }: Props) {
         {group?.confidence && <span className="flag">confidence {group.confidence}</span>}
         {group?.reason && <p className="compare-reason">{group.reason}</p>}
         <p className="compare-summary">
+          {caseA && caseB && `${caseA.label} and ${caseB.label}: `}
           {count("match")} match · {count("differ")} differ · {count("missing")} not in both
         </p>
       </header>
@@ -68,4 +68,20 @@ export function CompareView({ catalog, a, b, group }: Props) {
       </table>
     </div>
   );
+}
+
+/** The duplicates file names documents, not cases; compare the two cases that agree on most fields. */
+function bestPair(catalog: Catalog, as: CaseOutput[], bs: CaseOutput[]): [CaseOutput?, CaseOutput?] {
+  let best: [CaseOutput?, CaseOutput?] = [as[0], bs[0]];
+  let most = -1;
+  for (const ca of as) {
+    for (const cb of bs) {
+      const matches = catalog.fields.filter((f) => compareField(ca.fields[f.id], cb.fields[f.id]) === "match").length;
+      if (matches > most) {
+        most = matches;
+        best = [ca, cb];
+      }
+    }
+  }
+  return best;
 }

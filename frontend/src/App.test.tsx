@@ -230,6 +230,17 @@ describe("App", () => {
     expect(screen.getAllByTestId("document-text")).toHaveLength(2);
   });
 
+  it("says so when the possible duplicates cannot be loaded, instead of showing none", async () => {
+    const api = fakeApi({
+      duplicates: async () => {
+        throw new ApiError(500, "Request failed with status 500");
+      },
+    });
+    render(<App api={api} />);
+    expect(await screen.findByText(/Possible duplicates could not be loaded/)).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Documents" })).toBeInTheDocument();
+  });
+
   describe("keyboard and quote selection", () => {
     const selectedRow = () =>
       screen.getAllByTestId("field-row").find((r) => r.hasAttribute("data-selected"))?.dataset.field;
@@ -284,6 +295,20 @@ describe("App", () => {
       await waitFor(() => expect(selectedRow()).toBe("f_kind"));
       await userEvent.keyboard("r");
       expect(review).toHaveBeenLastCalledWith("T1", 0, "f_kind", { action: "reject" });
+    });
+
+    it("shows why a keyboard decision could not be saved", async () => {
+      const review = vi.fn(async () => {
+        throw new ApiError(0, "Cannot reach the API: Failed to fetch");
+      });
+      window.history.replaceState(null, "", "/#/T1/0/f_years");
+      render(<App api={fakeApi({ review: review as never })} />);
+      await screen.findByTestId("document-text");
+
+      await userEvent.keyboard("a");
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(/could not be saved/);
+      expect(selectedRow()).toBe("f_years");
     });
 
     it("ignores shortcuts while typing", async () => {

@@ -1,4 +1,4 @@
-import { flagLabel, splitFlags } from "../lib/flags";
+import { FLAG, flagLabel, splitFlags } from "../lib/flags";
 
 export function Loading({ label }: { label: string }) {
   return (
@@ -29,9 +29,9 @@ export function ErrorState({ title, message, onRetry }: ErrorProps) {
 }
 
 const EXPLANATIONS: Record<string, string> = {
-  unsupported_format: "This file has no text to extract from, so it was not sent to the model.",
-  extraction_failed: "Extraction failed for this document after a retry. Nothing was guessed.",
-  no_adverse_event: "The document describes no adverse event.",
+  [FLAG.unsupportedFormat]: "This file has no text to extract from, so it was not sent to the model.",
+  [FLAG.extractionFailed]: "Extraction failed for this document after a retry. Nothing was guessed.",
+  [FLAG.noAdverseEvent]: "The document describes no adverse event.",
 };
 const DEFAULT_EXPLANATION = "The document does not describe a case with all four minimum elements.";
 
@@ -56,10 +56,8 @@ export function NoCases({ flags }: { flags: string[] }) {
   );
 }
 
-const INJECTION_FLAG = "possible_prompt_injection";
-
 export function InjectionWarning({ flags }: { flags: string[] }) {
-  if (!flags.includes(INJECTION_FLAG)) {
+  if (!flags.includes(FLAG.possiblePromptInjection)) {
     return null;
   }
   return (
