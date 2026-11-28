@@ -1,5 +1,6 @@
 package com.caseintake.extraction;
 
+import com.caseintake.output.Flags;
 import com.caseintake.llm.LlmException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -13,7 +14,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 public final class ExtractionParser {
-    static final String NO_EVENT_FLAG = "no_adverse_event";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private ExtractionParser() {}
@@ -22,14 +22,13 @@ public final class ExtractionParser {
         requireObject(toolInput, ToolSchemaBuilder.EXTRACTION_TOOL);
         List<RawCase> cases = new ArrayList<>();
         for (JsonNode c : container(toolInput.get("cases"), JsonNode::isArray, "cases")) {
-            if (c.isObject()) {
-                JsonNode fields = container(c.get("fields"), JsonNode::isObject, "case fields");
-                cases.add(new RawCase(text(c.get("label")), fields(fields, ExtractionParser::field)));
-            }
+            JsonNode decoded = container(c, JsonNode::isObject, "a case");
+            JsonNode fields = container(decoded.get("fields"), JsonNode::isObject, "case fields");
+            cases.add(new RawCase(text(decoded.get("label")), fields(fields, ExtractionParser::field)));
         }
         List<String> flags = documentFlags(toolInput);
         String reason = text(toolInput.get("no_case_reason"));
-        if (cases.isEmpty() && !flags.contains(NO_EVENT_FLAG) && (reason == null || reason.isBlank())) {
+        if (cases.isEmpty() && !flags.contains(Flags.NO_ADVERSE_EVENT) && (reason == null || reason.isBlank())) {
             throw new LlmException("no case and no reason given for it");
         }
         return new RawExtraction(flags, reason, cases);

@@ -11,6 +11,7 @@ import com.caseintake.llm.ProviderFactory;
 import com.caseintake.llm.ProviderFactory.Mode;
 import com.caseintake.output.DocumentOutput;
 import com.caseintake.output.DuplicateGroup;
+import com.caseintake.output.Flags;
 import com.caseintake.output.OutputWriter;
 import java.io.IOException;
 import java.io.PrintStream;
@@ -80,7 +81,7 @@ public final class PipelineCommand {
                 continue;
             }
             DocumentOutput result = pipeline.run(doc);
-            if (o.mode() == Mode.REPLAY && result.flags().contains(DocumentPipeline.NO_RECORDING)) {
+            if (o.mode() == Mode.REPLAY && result.flags().contains(Flags.NO_RECORDING)) {
                 out.println(doc.id() + "  skipped: no recording");
                 continue;
             }

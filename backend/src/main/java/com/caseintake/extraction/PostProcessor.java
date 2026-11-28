@@ -1,5 +1,6 @@
 package com.caseintake.extraction;
 
+import com.caseintake.output.Flags;
 import com.caseintake.catalog.Catalog;
 import com.caseintake.catalog.FieldDef;
 import com.caseintake.catalog.FieldType;
@@ -30,19 +31,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class PostProcessor {
-    public static final String INJECTION_FLAG = "possible_prompt_injection";
-    public static final String NO_CASE_FLAG = "no_reportable_case";
-    /** The output schema has no reason field; flags allow free text, so the reviewer sees why there is no case. */
-    public static final String NO_CASE_REASON_PREFIX = "no_case_reason: ";
-    private static final Set<String> NO_CASE_EXPLAINED_BY = Set.of("no_adverse_event", "extraction_failed",
-            "unsupported_format", "no_recording");
     private static final String MISSING_NOTE =
             "Not in the model output for this document; the field may be newer than the recording.";
     private static final String NO_QUOTE_NOTE = "No quote from the model could be found in the document.";
@@ -73,13 +67,13 @@ public final class PostProcessor {
             flags.addAll(merged.documentFlags());
         }
         if (!suspectRegions.isEmpty()) {
-            flags.add(INJECTION_FLAG);
+            flags.add(Flags.POSSIBLE_PROMPT_INJECTION);
         }
-        if (cases.isEmpty() && flags.stream().noneMatch(NO_CASE_EXPLAINED_BY::contains)) {
-            flags.add(NO_CASE_FLAG);
+        if (cases.isEmpty() && flags.stream().noneMatch(Flags.EXPLAIN_NO_CASE::contains)) {
+            flags.add(Flags.NO_REPORTABLE_CASE);
         }
         if (cases.isEmpty() && merged.noCaseReason() != null && !merged.noCaseReason().isBlank()) {
-            flags.add(NO_CASE_REASON_PREFIX + merged.noCaseReason().strip());
+            flags.add(Flags.NO_CASE_REASON_PREFIX + merged.noCaseReason().strip());
         }
         return new DocumentOutput(docId, catalog.version(), model, List.copyOf(flags), cases);
     }

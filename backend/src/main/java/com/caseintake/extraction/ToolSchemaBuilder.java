@@ -1,5 +1,6 @@
 package com.caseintake.extraction;
 
+import com.caseintake.output.Flags;
 import com.caseintake.catalog.Catalog;
 import com.caseintake.catalog.FieldDef;
 import com.caseintake.catalog.OptionDef;
@@ -16,8 +17,7 @@ import java.util.function.Function;
 public final class ToolSchemaBuilder {
     public static final String EXTRACTION_TOOL = "record_extraction";
     public static final String VERIFICATION_TOOL = "record_verification";
-    public static final List<String> DOCUMENT_FLAGS = List.of("no_adverse_event", "multiple_patients",
-            "possible_duplicate");
+    public static final List<String> DOCUMENT_FLAGS = Flags.MODEL_FLAGS;
     public static final List<String> STATUSES = List.of("extracted", "unknown", "conflict");
     public static final List<String> CONFIDENCES = List.of("high", "medium", "low");
     public static final List<String> FIELD_VERDICTS = List.of("confirm", "lower_confidence", "to_unknown",

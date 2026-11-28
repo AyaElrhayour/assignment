@@ -145,10 +145,17 @@ class ExtractionParserTest {
     }
 
     @Test
-    void caseThatIsNotAnObjectIsDropped() {
-        RawExtraction r = ExtractionParser.parse(json("{'cases':['P1',{'label':'P2','fields':{}}]}"));
+    void caseThatIsNotAnObjectFailsSoNoCaseIsLostSilently() {
+        assertThatThrownBy(() -> ExtractionParser.parse(json("{'cases':['P1',{'label':'P2','fields':{}}]}")))
+                .isInstanceOf(LlmException.class).hasMessageContaining("a case");
+    }
 
-        assertThat(r.cases()).extracting(RawCase::label).containsExactly("P2");
+    @Test
+    void caseSentAsJsonTextIsDecoded() {
+        ObjectNode input = MAPPER.createObjectNode();
+        input.putArray("cases").add("{\"label\":\"P2\",\"fields\":{}}");
+
+        assertThat(ExtractionParser.parse(input).cases()).extracting(RawCase::label).containsExactly("P2");
     }
 
     @Test

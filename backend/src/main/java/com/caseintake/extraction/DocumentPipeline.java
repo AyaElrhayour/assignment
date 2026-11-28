@@ -1,5 +1,6 @@
 package com.caseintake.extraction;
 
+import com.caseintake.output.Flags;
 import com.caseintake.catalog.Catalog;
 import com.caseintake.injection.InjectionDetector;
 import com.caseintake.llm.LlmException;
@@ -26,10 +27,6 @@ import org.slf4j.LoggerFactory;
 
 /** Read, detect suspect text, extract, verify, merge, post-process. */
 public final class DocumentPipeline {
-    public static final String UNSUPPORTED_FORMAT = "unsupported_format";
-    public static final String EXTRACTION_FAILED = "extraction_failed";
-    public static final String NO_RECORDING = "no_recording";
-    public static final String VERIFICATION_FAILED = "verification_failed";
     private static final RawExtraction NOTHING = new RawExtraction(List.of(), null, List.of());
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final Logger LOG = LoggerFactory.getLogger(DocumentPipeline.class);
@@ -64,7 +61,7 @@ public final class DocumentPipeline {
     public DocumentOutput run(SourceDoc doc) {
         String id = doc.id();
         if (doc.txt().isEmpty()) {
-            return new DocumentOutput(id, catalog.version(), configuredModel, List.of(UNSUPPORTED_FORMAT), List.of());
+            return new DocumentOutput(id, catalog.version(), configuredModel, List.of(Flags.UNSUPPORTED_FORMAT), List.of());
         }
         DocumentText text = new DocumentText(read(doc));
         List<Span> regions = detector.detect(text);
@@ -72,12 +69,12 @@ public final class DocumentPipeline {
         try {
             draft = call(() -> prompts.extract(id, text, nonces.get()), ExtractionParser::parse);
         } catch (MissingRecordingException e) {
-            return postProcessor.process(id, configuredModel, text, regions, NOTHING, List.of(NO_RECORDING));
+            return postProcessor.process(id, configuredModel, text, regions, NOTHING, List.of(Flags.NO_RECORDING));
         } catch (LlmException e) {
             LOG.warn("{}: extraction failed: {}", id, e.getMessage());
             String model = e instanceof RecordedFailureException r && r.providerModel() != null
                     ? r.providerModel() : configuredModel;
-            return postProcessor.process(id, model, text, regions, NOTHING, List.of(EXTRACTION_FAILED));
+            return postProcessor.process(id, model, text, regions, NOTHING, List.of(Flags.EXTRACTION_FAILED));
         }
         Verification verification = null;
         List<String> codeFlags = List.of();
@@ -86,7 +83,7 @@ public final class DocumentPipeline {
                     VerificationParser::parse).value();
         } catch (LlmException e) {
             LOG.warn("{}: verification failed, keeping the unverified draft: {}", id, e.getMessage());
-            codeFlags = List.of(VERIFICATION_FAILED);
+            codeFlags = List.of(Flags.VERIFICATION_FAILED);
         }
         return postProcessor.process(id, draft.model(), text, regions,
                 VerdictMerger.merge(draft.value(), verification), codeFlags);
