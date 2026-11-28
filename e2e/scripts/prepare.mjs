@@ -2,6 +2,8 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BASE_CATALOG, PROBE_CATALOG, PROBE_OUT, PROBE_REVIEW, REPO, TMP } from "../support/paths.mjs";
+import { probeFieldsFor } from "../support/probe.mjs";
 
 const e2eDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const backend = join(e2eDir, "..", "backend");
@@ -35,7 +37,7 @@ if (jarIsStale()) {
   }
 }
 
-const tmp = join(e2eDir, ".tmp");
+const tmp = TMP;
 try {
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(join(tmp, "review"), { recursive: true });
@@ -43,20 +45,11 @@ try {
   fail(`Could not prepare ${tmp}.`, error);
 }
 
-const repo = join(e2eDir, "..");
-const baseCatalog = process.env.E2E_CATALOG
-  ? resolve(process.env.E2E_CATALOG)
-  : join(repo, "catalog", "field_catalog.json");
-const probeDir = join(tmp, "probe");
-const probeCatalog = join(probeDir, "catalog.json");
-
 try {
-  mkdirSync(join(probeDir, "review"), { recursive: true });
-  const catalog = JSON.parse(readFileSync(baseCatalog, "utf8"));
-  const section = catalog.sections[0].id;
-  const probeFields = JSON.parse(readFileSync(join(e2eDir, "support", "probe-fields.json"), "utf8"));
-  catalog.fields.push(...probeFields.map((field) => ({ ...field, section })));
-  writeFileSync(probeCatalog, JSON.stringify(catalog, null, 2));
+  mkdirSync(PROBE_REVIEW, { recursive: true });
+  const catalog = JSON.parse(readFileSync(BASE_CATALOG, "utf8"));
+  catalog.fields.push(...probeFieldsFor(catalog));
+  writeFileSync(PROBE_CATALOG, JSON.stringify(catalog, null, 2));
 } catch (error) {
   fail("Could not write the probe catalog.", error);
 }
@@ -69,12 +62,12 @@ try {
     "java",
     [
       "-jar", jar, "pipeline", "--mode", "replay",
-      "--docs", "documents",
-      "--catalog", probeCatalog,
-      "--out", join(probeDir, "out"),
-      "--fixtures", "fixtures",
+      "--docs", join(REPO, "documents"),
+      "--catalog", PROBE_CATALOG,
+      "--out", PROBE_OUT,
+      "--fixtures", join(REPO, "fixtures"),
     ],
-    { cwd: repo, env: replayEnv, stdio: "pipe" },
+    { cwd: REPO, env: replayEnv, stdio: "pipe" },
   );
 } catch (error) {
   fail("Replay with the probe catalog failed.", error);

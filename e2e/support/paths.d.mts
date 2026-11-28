@@ -1,0 +1,10 @@
+export const REPO: string;
+export const TMP: string;
+export const PORTS: { readonly api: 18080; readonly ui: 15173; readonly probeApi: 18081; readonly probeUi: 15174 };
+export const REVIEW_DIR: string;
+export const PROBE_DIR: string;
+export const PROBE_CATALOG: string;
+export const PROBE_OUT: string;
+export const PROBE_REVIEW: string;
+export const BASE_CATALOG: string;
+export const OUT_DIR: string;
