@@ -104,7 +104,7 @@ export function soleQuoteField(docId: string): { caseIndex: number; fieldId: str
       const own = spans.find((s) => s.fieldId === fieldId);
       if (!own || own.quote.trim() === "") continue;
       const others = spans.filter((s) => s !== own);
-      if (others.some((s) => overlaps(own, s) || s.quote === own.quote)) continue;
+      if (others.some((s) => overlaps(own, s) || s.quote.includes(own.quote))) continue;
       return { caseIndex: output.case_index, fieldId, quote: own.quote };
     }
   }
@@ -115,17 +115,23 @@ export function overlappingPair():
   | { docId: string; caseIndex: number; a: string; b: string; quote: string }
   | undefined {
   for (const docId of outputIds()) {
+    const text = loadText(docId);
     for (const output of loadOutput(docId).cases) {
       const spans = caseSpans(docId, output);
+      const order = Object.keys(output.fields);
       for (const x of spans) {
         for (const y of spans) {
-          if (x.fieldId >= y.fieldId || !overlaps(x, y)) continue;
+          if (order.indexOf(x.fieldId) >= order.indexOf(y.fieldId) || !overlaps(x, y)) continue;
           const start = Math.max(x.start, y.start);
           const end = Math.min(x.end, y.end);
-          const quote = sliceCodePoints(loadText(docId), start, end);
+          const quote = sliceCodePoints(text, start, end);
           if (quote.trim() === "") continue;
-          const covering = spans.filter((s) => s.start <= start && end <= s.end).map((s) => s.fieldId);
-          if (new Set(covering).size !== 2) continue;
+          const covering = spans.filter((s) => s.start <= start && end <= s.end);
+          if (new Set(covering.map((s) => s.fieldId)).size !== 2) continue;
+          const splitInside = spans.some((s) => (s.start > start && s.start < end) || (s.end > start && s.end < end));
+          if (splitInside) continue;
+          const repeated = spans.some((s) => s.quote.split(quote).length > (covering.includes(s) ? 2 : 1));
+          if (repeated) continue;
           return { docId, caseIndex: output.case_index, a: x.fieldId, b: y.fieldId, quote };
         }
       }

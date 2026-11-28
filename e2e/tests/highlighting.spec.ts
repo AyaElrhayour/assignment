@@ -13,6 +13,8 @@ import { expect, test } from "../support/test.js";
 const catalog = loadCatalog();
 const labelOf = (id: string) => catalog.fields.find((f) => f.id === id)?.label ?? id;
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+const exactMark = (app: ReviewApp, quote: string) =>
+  app.text.root.locator("mark.cite").filter({ hasText: new RegExp(`^\\s*${norm(quote).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")}\\s*$`) });
 const squash = (s: string) => s.replace(/\s+/g, "");
 
 function firstDoc(): string {
@@ -65,7 +67,7 @@ test("clicking a quote selects its field", async ({ page }) => {
   if (!id || !sole) throw new Error("no output has a field with a quote of its own");
   await app.goto(`#/${id}/${sole.caseIndex}`);
 
-  await app.text.root.locator("mark.cite", { hasText: sole.quote }).first().click();
+  await exactMark(app, sole.quote).click();
 
   await expect(app.fields.row(labelOf(sole.fieldId)).locator(".field-head")).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(new RegExp(`#/${id}/${sole.caseIndex}/${sole.fieldId}$`));
@@ -76,16 +78,18 @@ test("clicking a shared quote cycles through the fields that cite it", async ({ 
   const pair = overlappingPair();
   if (!pair) throw new Error("no output has two fields sharing a quote");
   await app.goto(`#/${pair.docId}/${pair.caseIndex}`);
-  const mark = app.text.root.locator("mark.cite", { hasText: pair.quote }).first();
+  const mark = exactMark(app, pair.quote);
   const selected = async () => ({
     a: await app.fields.isSelected(labelOf(pair.a)),
     b: await app.fields.isSelected(labelOf(pair.b)),
   });
 
   await mark.click();
-  await expect.poll(selected).toEqual(expect.objectContaining({ a: true, b: false }));
+  await expect.poll(selected).toEqual({ a: true, b: false });
   await mark.click();
   await expect.poll(selected).toEqual({ a: false, b: true });
+  await mark.click();
+  await expect.poll(selected).toEqual({ a: true, b: false });
 });
 
 test("a field with no quote says so when selected", async ({ page }) => {
