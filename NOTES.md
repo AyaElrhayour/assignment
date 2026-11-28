@@ -311,6 +311,23 @@ option removed and a label renamed, replay ran clean:
 - the removed option's values were `unknown` with the validation reason;
 - nothing was wrong.
 
+## End-to-end tests
+
+`e2e/` holds a Playwright suite: 57 tests in 12 spec files that drive the real UI against the real jar in Chrome, with
+expected values read from `out/`, the catalog and the documents. It covers every UI point of the brief, the three UI
+stretch items and a catalog-change rehearsal (a made-up field of each type must show as `unknown` with its note, in
+every case). A data-driven sweep opens every document, so a new document needs no new test. The plan and the
+traceability table are in `e2e/TEST-PLAN.md`.
+
+It is there to protect the live tasks. After a new document or a catalog change, one command says whether anything a
+reviewer sees broke. It runs in GitHub Actions with the backend and frontend tests and the replay check.
+
+Three small deviations from the design: no video on failure (it needs a download; traces and screenshots are kept),
+Vite runs with `--bypass-lock` so the suite can run while `start.sh` is up, and `frontend/index.html` has a `data:`
+favicon link to stop a 404 console error. One check is not possible through the API: that no value rests only on
+text flagged as injection, because the flagged regions are not exposed. The backend `PostProcessorTest` and
+`PipelineReplayE2ETest` cover it.
+
 ## How it works
 
 For each document, the pipeline:

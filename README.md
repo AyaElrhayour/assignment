@@ -77,6 +77,26 @@ python3 tools/check.py --catalog catalog/field_catalog.json --answers answers --
 
 All of them run offline from fixtures.
 
+## End-to-end tests
+
+```bash
+cd e2e && npm ci && npm test
+npm run report                          # open the HTML report
+npm test -- --project=catalog-change    # one project
+```
+
+Playwright starts its own API and UI, drives the real screen in Google Chrome and reads the committed `out/`,
+`documents/` and `catalog/`. It needs the installed Chrome (no browser download) and a JDK 21 with `javac`, like
+`./start.sh`. There are two projects: `review-app` (API 18080, UI 15173) and `catalog-change` (API 18081, UI 15174),
+so the suite can run while `start.sh` is up. The suite never changes `review/`, `out/` or `fixtures/`.
+
+- `E2E_CATALOG=path/to/catalog.json`: base catalog for the `catalog-change` probe copy, to rehearse a catalog
+  edited live.
+- `E2E_OUT=path/to/out`: redirects the expected data only. The API still serves the real `out/`. It exists to show
+  that the per-document check fails on bad data.
+
+The plan and the traceability to the brief are in `e2e/TEST-PLAN.md`.
+
 ## Git hooks
 
 ```bash
@@ -91,6 +111,7 @@ The pre-commit hook blocks any commit whose staged changes look like they contai
 |---|---|
 | `backend/` | Java 21, Spring Boot 3: pipeline command (live and replay), REST API. |
 | `frontend/` | React 19 + TypeScript review UI. |
+| `e2e/` | Playwright end-to-end tests and `TEST-PLAN.md`. |
 | `out/` | Pipeline output, one `<DOC_ID>.json` per document. |
 | `fixtures/` | Recorded model requests and responses that produced `out/`. |
 | `documents/`, `catalog/`, `schema/`, `answers/`, `tools/` | Provided material. |
