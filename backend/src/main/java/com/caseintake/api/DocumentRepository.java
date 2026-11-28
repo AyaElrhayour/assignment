@@ -1,5 +1,7 @@
 package com.caseintake.api;
 
+import com.caseintake.catalog.Catalog;
+import com.caseintake.catalog.FieldDef;
 import com.caseintake.extraction.DocumentSource;
 import com.caseintake.extraction.SourceDoc;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -25,9 +27,13 @@ public class DocumentRepository {
     private static final String SUFFIX = ".json";
 
     private final PathsProperties paths;
+    private final Catalog catalog;
+    private final ReviewStore reviews;
 
-    public DocumentRepository(PathsProperties paths) {
+    public DocumentRepository(PathsProperties paths, Catalog catalog, ReviewStore reviews) {
         this.paths = paths;
+        this.catalog = catalog;
+        this.reviews = reviews;
     }
 
     public List<DocumentSummary> list() {
@@ -35,7 +41,7 @@ public class DocumentRepository {
         for (Path file : outputFiles()) {
             String id = idOf(file);
             readOutput(file).ifPresent(extraction -> out.add(new DocumentSummary(id, title(id, text(id)),
-                    extraction.path("cases").size(), flags(extraction))));
+                    extraction.path("cases").size(), flags(extraction), progress(id, extraction))));
         }
         return out;
     }
@@ -46,7 +52,23 @@ public class DocumentRepository {
             return Optional.empty();
         }
         String text = text(id);
-        return readOutput(file).map(extraction -> new DocumentDetail(id, title(id, text), text, extraction));
+        return readOutput(file).map(extraction -> new DocumentDetail(id, title(id, text), text, extraction,
+                reviews.read(id)));
+    }
+
+    /** Decisions on catalog fields of cases the output holds; stale entries (removed field or case) do not count. */
+    private Progress progress(String id, JsonNode extraction) {
+        JsonNode review = reviews.read(id);
+        int reviewed = 0;
+        for (JsonNode c : extraction.path("cases")) {
+            JsonNode decided = review.path(c.path("case_index").asText());
+            for (FieldDef f : catalog.fields()) {
+                if (decided.has(f.id())) {
+                    reviewed++;
+                }
+            }
+        }
+        return new Progress(reviewed, extraction.path("cases").size() * catalog.fields().size());
     }
 
     private List<Path> outputFiles() {

@@ -25,3 +25,6 @@ report*.json
 
 # Plan execution scratch
 .superpowers/
+
+# Reviewer decisions from the UI (kept out of out/ so replay stays reproducible)
+review/*.json

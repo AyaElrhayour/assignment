@@ -28,6 +28,11 @@ final class ApiFixtures {
 
     private ApiFixtures() {}
 
+    static PathsProperties paths(Path root) {
+        return new PathsProperties(root.resolve("catalog.json").toString(), root.resolve("documents").toString(),
+                root.resolve("out").toString(), root.resolve("review").toString());
+    }
+
     static void write(Path root) {
         try {
             Files.writeString(root.resolve("catalog.json"), CATALOG);

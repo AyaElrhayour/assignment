@@ -1,7 +1,9 @@
 package com.caseintake.api;
 
 import static org.hamcrest.Matchers.contains;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -43,6 +45,7 @@ class DocumentControllerTest {
         r.add("caseintake.paths.catalog", () -> ROOT.resolve("catalog.json").toString());
         r.add("caseintake.paths.documents", () -> ROOT.resolve("documents").toString());
         r.add("caseintake.paths.out", () -> ROOT.resolve("out").toString());
+        r.add("caseintake.paths.review", () -> ROOT.resolve("review").toString());
     }
 
     @AfterAll
@@ -75,6 +78,43 @@ class DocumentControllerTest {
                 .andExpect(jsonPath("$.text").value(ApiFixtures.A1_TEXT))
                 .andExpect(jsonPath("$.extraction.document_id").value("A1"))
                 .andExpect(jsonPath("$.extraction.cases[1].case_index").value(1));
+    }
+
+    @Test
+    void reviewActionsRoundTripWithoutTouchingTheOutput() throws Exception {
+        byte[] before = Files.readAllBytes(ROOT.resolve("out/A1.json"));
+
+        mvc.perform(patch("/api/documents/A1/cases/1/fields/alpha_code").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"action\":\"edit\",\"value\":\"a_one\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.action").value("edit"))
+                .andExpect(jsonPath("$.value").value("a_one"))
+                .andExpect(jsonPath("$.at").isString());
+
+        mvc.perform(get("/api/documents/A1")).andExpect(jsonPath("$.review.1.alpha_code.value").value("a_one"));
+        mvc.perform(get("/api/documents")).andExpect(jsonPath("$[0].progress.reviewed").value(1))
+                .andExpect(jsonPath("$[0].progress.total").value(2));
+        assertThat(Files.readAllBytes(ROOT.resolve("out/A1.json"))).isEqualTo(before);
+
+        mvc.perform(patch("/api/documents/A1/cases/1/fields/alpha_code").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"action\":\"clear\"}")).andExpect(status().isNoContent());
+        mvc.perform(get("/api/documents/A1")).andExpect(jsonPath("$.review").isEmpty());
+    }
+
+    @Test
+    void invalidReviewRequestsAreRejectedWithTheirReason() throws Exception {
+        mvc.perform(patch("/api/documents/A1/cases/0/fields/alpha_code").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"action\":\"edit\",\"value\":\"a_nine\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("bad_request"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("a_nine")));
+        mvc.perform(patch("/api/documents/A1/cases/0/fields/no_such").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"action\":\"accept\"}")).andExpect(status().isNotFound());
+        mvc.perform(patch("/api/documents/A1.json/cases/0/fields/alpha_code").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"action\":\"accept\"}")).andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/documents/A1/cases/0/fields/alpha_code").contentType(MediaType.APPLICATION_JSON)
+                .content("not json")).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error").value("bad_request"));
     }
 
     @Test

@@ -11,3 +11,4 @@ caseintake:
     catalog: ../catalog/field_catalog.json
     documents: ../documents
     out: ../out
+    review: ../review
