@@ -28,3 +28,9 @@ report*.json
 
 # Reviewer decisions from the UI (kept out of out/ so replay stays reproducible)
 review/*.json
+
+# E2E
+e2e/node_modules/
+e2e/.tmp/
+e2e/test-results/
+e2e/playwright-report/
