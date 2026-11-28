@@ -289,6 +289,28 @@ The UI lists possible duplicates under the documents. A pair opens side by side 
 - a table in catalog order marking each field Match, Differs or Not in both. For S01 and S02: 12 match, and only
   the reaction wording, the reporter and the report date differ.
 
+## Final review against the brief
+
+Before submitting I re-read the brief line by line against the code and fixed what fell short:
+- **Every model exchange is recorded.** A retried stage used to overwrite its earlier exchange; it now keeps it
+  under `earlier_attempts`.
+- **No silent fallbacks.**
+  - The extraction parser dropped a case that was not a JSON object. It now fails the call, which is retried, the
+    same way the D08 bug was fixed.
+  - The UI no longer turns a failed duplicates load into "none", and a keyboard decision that cannot be saved now
+    says so.
+- **No magic strings.** Flag codes had copies in four classes; they now have one home on each side (`Flags`,
+  `lib/flags.ts`).
+- **The compare view picks the right cases.** It always compared case 0 of each document; it now picks the pair of
+  cases that agree most. `duplicates.json` names documents, not cases.
+- **Two stale comments** were corrected.
+
+I also repeated the catalog-change rehearsal on the final code. With a new field of each of the seven types, an
+option removed and a label renamed, replay ran clean:
+- every new field was `unknown` with the missing-field note in every case;
+- the removed option's values were `unknown` with the validation reason;
+- nothing was wrong.
+
 ## How it works
 
 For each document, the pipeline:
@@ -338,7 +360,8 @@ recorded value against whatever catalog it is given.
   so a long quote cannot spread a downgrade through a case.
 - **Replay from responses, not prompts.** Fixtures are keyed by document and stage and never compared with the
   request, so a changed catalog still replays: a field the recordings lack is `unknown` with a note. Failed calls
-  are recorded too, so a live `extraction_failed` replays identically.
+  are recorded too, so a live `extraction_failed` replays identically. Every exchange of a run is kept: when a
+  stage is retried, the earlier exchanges stay in the fixture under `earlier_attempts`, and replay uses the last.
 - **Malformed output fails loudly.** A case list or fields object of the wrong JSON type, or an empty case list
   with no reason and no no-event flag, fails the call, which is then retried once. If the retry fails too, the
   document is flagged `extraction_failed` with no cases rather than written up as a confident "no case" (this was
