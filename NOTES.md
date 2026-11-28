@@ -499,7 +499,6 @@ highlighted text.
 - **The duplicate pair is not yet confirmed by a model.** `out/duplicates.json` lists S01 and S02 at low confidence
   because no model was available to confirm it (see "Duplicates" above). One call records the confirmation. All
   four stretch items are otherwise done.
-- **The UI is read-only.** Controls are typed so editing can be added without a redesign, but nothing is saved.
 - **No screen recording.**
 - **The build needs a full JDK.** On a machine whose default `java` is a runtime without `javac`, set `JAVA_HOME`
   to a JDK 21+ before `start.sh` or `replay.sh` builds the jar (see `README.md`).
