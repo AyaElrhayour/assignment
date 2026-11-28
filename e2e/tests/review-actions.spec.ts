@@ -95,7 +95,7 @@ test("a valid edit is saved and shown apart from the model value", async ({ page
 });
 
 test.describe("refused edit", () => {
-  test.use({ allowConsoleErrors: true });
+  test.use({ ignoredConsoleErrors: [/Failed to load resource.*status of 400/] });
 
   test("an invalid edit is refused with the server's reason", async ({ page }) => {
     const app = new ReviewApp(page);
@@ -103,7 +103,8 @@ test.describe("refused edit", () => {
     const withPattern = catalog.fields.find((f) => f.type === "string" && f.validation?.pattern);
     const field = withMax ?? withPattern;
     if (!field) throw new Error("no catalog field has a max or a pattern");
-    const c = output.cases.find((x) => x.fields[field.id]) ?? output.cases[0]!;
+    const c = output.cases.find((x) => x.fields[field.id]);
+    if (!c) throw new Error(`${docId} has no case with ${field.id}`);
     const label = panelLabels(catalog, [field])[0]!;
     const bad = withMax ? String(withMax.validation!.max! + 1) : "not a match 123";
     await app.goto(`#/${docId}/${c.case_index}`);
