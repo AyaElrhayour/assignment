@@ -75,6 +75,60 @@ class RecordingProviderTest {
     }
 
     @Test
+    void everyExchangeOfOneRunIsKeptWhileReplayUsesTheLast() throws Exception {
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        store.save(FixtureStoreTest.request("D01", "extract"), FixtureStoreTest.response(), "old-run");
+        AtomicInteger calls = new AtomicInteger();
+        LlmProvider flaky = new LlmProvider() {
+            @Override
+            public LlmResponse complete(LlmRequest r) {
+                if (calls.incrementAndGet() == 1) {
+                    throw new LlmException("model did not call the tool");
+                }
+                return FixtureStoreTest.response();
+            }
+
+            @Override
+            public String id() {
+                return "anthropic/m";
+            }
+        };
+        RecordingProvider recording = new RecordingProvider(flaky, store, "pv1");
+
+        assertThatThrownBy(() -> recording.complete(FixtureStoreTest.request("D01", "extract")));
+        recording.complete(FixtureStoreTest.request("D01", "extract"));
+
+        com.fasterxml.jackson.databind.JsonNode saved = new com.fasterxml.jackson.databind.ObjectMapper()
+                .readTree(root.resolve("D01/extract.json").toFile());
+        assertThat(saved.get("earlier_attempts")).hasSize(1);
+        assertThat(saved.at("/earlier_attempts/0/error").asText()).isEqualTo("model did not call the tool");
+        assertThat(saved.at("/earlier_attempts/0/prompt_version").asText()).isEqualTo("pv1");
+        assertThat(store.load("D01", "extract").orElseThrow().toolInput()).isEqualTo(
+                FixtureStoreTest.response().toolInput());
+    }
+
+    @Test
+    void theFirstRecordingOfARunStartsClean() throws Exception {
+        FixtureStore store = new FixtureStore(root, CLOCK);
+        store.save(FixtureStoreTest.request("D01", "extract"), FixtureStoreTest.response(), "old-run");
+
+        new RecordingProvider(new LlmProvider() {
+            @Override
+            public LlmResponse complete(LlmRequest r) {
+                return FixtureStoreTest.response();
+            }
+
+            @Override
+            public String id() {
+                return "anthropic/m";
+            }
+        }, store, "pv1").complete(FixtureStoreTest.request("D01", "extract"));
+
+        assertThat(new com.fasterxml.jackson.databind.ObjectMapper().readTree(root.resolve("D01/extract.json")
+                .toFile()).has("earlier_attempts")).isFalse();
+    }
+
+    @Test
     void laterSuccessReplacesARecordedFailure() {
         FixtureStore store = new FixtureStore(root, CLOCK);
         store.saveFailure(FixtureStoreTest.request("D01", "extract"), "anthropic/m", "boom", "pv1");

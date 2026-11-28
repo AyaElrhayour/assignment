@@ -6,7 +6,7 @@ interface Props {
 }
 
 /**
- * Chooses the control from the catalog type alone; read-only until review actions exist. A date also shows its
+ * Shows a value with the control its catalog type calls for, read-only; FieldEditor edits. A date also shows its
  * ISO value, because the browser renders date inputs in the local day/month order.
  */
 export function FieldControl({ field, result }: Props) {

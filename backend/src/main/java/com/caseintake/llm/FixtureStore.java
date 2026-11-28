@@ -3,6 +3,7 @@ package com.caseintake.llm;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -37,6 +38,11 @@ public final class FixtureStore {
     }
 
     public void save(LlmRequest r, LlmResponse resp, String promptVersion) {
+        save(r, resp, promptVersion, false);
+    }
+
+    /** With {@code keepEarlier}, the exchange already on disk (from this run) moves into {@code earlier_attempts}. */
+    public void save(LlmRequest r, LlmResponse resp, String promptVersion, boolean keepEarlier) {
         ObjectNode o = MAPPER.createObjectNode();
         o.put("provider_model", resp.providerModel());
         o.put("prompt_version", promptVersion);
@@ -45,27 +51,43 @@ public final class FixtureStore {
         o.set("request", withoutCredentials(resp.rawRequest()));
         o.set("response", withoutCredentials(resp.rawResponse()));
         o.set("tool_input", resp.toolInput());
-        write(r, o);
+        write(r, o, keepEarlier);
     }
 
     /** A failed call is recorded too, so replay fails the same way and reproduces the live output. */
     public void saveFailure(LlmRequest r, String providerModel, String error, String promptVersion) {
+        saveFailure(r, providerModel, error, promptVersion, false);
+    }
+
+    public void saveFailure(LlmRequest r, String providerModel, String error, String promptVersion,
+            boolean keepEarlier) {
         ObjectNode o = MAPPER.createObjectNode();
         o.put("provider_model", providerModel);
         o.put("prompt_version", promptVersion);
         o.put("recorded_at", clock.instant().toString());
         o.put("error", error);
-        write(r, o);
+        write(r, o, keepEarlier);
     }
 
-    private void write(LlmRequest r, ObjectNode o) {
+    private void write(LlmRequest r, ObjectNode o, boolean keepEarlier) {
         Path file = file(r.documentId(), r.stage());
         try {
+            if (keepEarlier && Files.isRegularFile(file)) {
+                o.set("earlier_attempts", earlierAttempts(file));
+            }
             Files.createDirectories(file.getParent());
             Files.writeString(file, MAPPER.writeValueAsString(o).replace("\r\n", "\n") + "\n", StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    private static ArrayNode earlierAttempts(Path file) throws IOException {
+        ObjectNode previous = (ObjectNode) MAPPER.readTree(Files.readString(file, StandardCharsets.UTF_8));
+        ArrayNode attempts = previous.has("earlier_attempts") ? (ArrayNode) previous.remove("earlier_attempts")
+                : MAPPER.createArrayNode();
+        attempts.add(previous);
+        return attempts;
     }
 
     public Optional<LlmResponse> load(String docId, String stage) {
