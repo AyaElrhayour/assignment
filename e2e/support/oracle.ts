@@ -79,3 +79,57 @@ export function riskCounts(catalog: Catalog, output: CaseOutput): Record<Risk, n
   for (const field of catalog.fields) counts[riskOf(output.fields[field.id])]++;
   return counts;
 }
+
+type Span = { fieldId: string; start: number; end: number; quote: string };
+
+function caseSpans(docId: string, output: CaseOutput): Span[] {
+  const text = loadText(docId);
+  return Object.entries(output.fields).flatMap(([fieldId, result]) =>
+    (result.provenance ?? []).map((p) => ({
+      fieldId,
+      start: p.start,
+      end: p.end,
+      quote: sliceCodePoints(text, p.start, p.end),
+    })),
+  );
+}
+
+const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
+
+export function soleQuoteField(docId: string): { caseIndex: number; fieldId: string; quote: string } | undefined {
+  for (const output of loadOutput(docId).cases) {
+    const spans = caseSpans(docId, output);
+    for (const [fieldId, result] of Object.entries(output.fields)) {
+      if (result.provenance?.length !== 1) continue;
+      const own = spans.find((s) => s.fieldId === fieldId);
+      if (!own || own.quote.trim() === "") continue;
+      const others = spans.filter((s) => s !== own);
+      if (others.some((s) => overlaps(own, s) || s.quote === own.quote)) continue;
+      return { caseIndex: output.case_index, fieldId, quote: own.quote };
+    }
+  }
+  return undefined;
+}
+
+export function overlappingPair():
+  | { docId: string; caseIndex: number; a: string; b: string; quote: string }
+  | undefined {
+  for (const docId of outputIds()) {
+    for (const output of loadOutput(docId).cases) {
+      const spans = caseSpans(docId, output);
+      for (const x of spans) {
+        for (const y of spans) {
+          if (x.fieldId >= y.fieldId || !overlaps(x, y)) continue;
+          const start = Math.max(x.start, y.start);
+          const end = Math.min(x.end, y.end);
+          const quote = sliceCodePoints(loadText(docId), start, end);
+          if (quote.trim() === "") continue;
+          const covering = spans.filter((s) => s.start <= start && end <= s.end).map((s) => s.fieldId);
+          if (new Set(covering).size !== 2) continue;
+          return { docId, caseIndex: output.case_index, a: x.fieldId, b: y.fieldId, quote };
+        }
+      }
+    }
+  }
+  return undefined;
+}
