@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { extractedExample, loadCatalog, loadOutput, outputIds } from "../support/oracle.js";
+import { extractedExample, loadCatalog, loadOutput, outputIds, panelLabels, populatedSections } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
@@ -7,14 +7,13 @@ const catalog = loadCatalog();
 test("sections and fields follow catalog order", async ({ page }) => {
   const app = new ReviewApp(page);
   const [id] = outputIds();
-  const populated = catalog.sections.filter((s) => catalog.fields.some((f) => f.section === s.id));
-  const labels = populated.flatMap((s) => catalog.fields.filter((f) => f.section === s.id).map((f) => f.label));
+  const labels = panelLabels(catalog);
   expect(loadOutput(id).cases.length).toBeGreaterThan(0);
 
   await app.goto(`#/${id}/0`);
 
   await expect(app.fields.row(labels[0])).toBeVisible();
-  expect(await app.fields.sectionTitles()).toEqual(populated.map((s) => s.label));
+  expect(await app.fields.sectionTitles()).toEqual(populatedSections(catalog));
   expect(await app.fields.rowLabels()).toEqual(labels);
 });
 

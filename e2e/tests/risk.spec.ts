@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { loadCatalog, loadOutput, outputIds, riskCounts, riskOf, STATUS_TEXT, type Risk } from "../support/oracle.js";
+import { loadCatalog, loadOutput, outputIds, panelLabels, riskCounts, riskOf, STATUS_TEXT, type Risk } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
@@ -42,10 +42,8 @@ test("filtering shows only that level", async ({ page }) => {
   const app = new ReviewApp(page);
   const { id, caseIndex } = mostUnknowns();
   const output = loadOutput(id).cases.find((c) => c.case_index === caseIndex)!;
-  const inPanelOrder = (fields: typeof catalog.fields) =>
-    catalog.sections.flatMap((s) => fields.filter((f) => f.section === s.id)).map((f) => f.label);
-  const all = inPanelOrder(catalog.fields);
-  const unknown = inPanelOrder(catalog.fields.filter((f) => riskOf(output.fields[f.id]) === "unknown"));
+  const all = panelLabels(catalog);
+  const unknown = panelLabels(catalog, catalog.fields.filter((f) => riskOf(output.fields[f.id]) === "unknown"));
   await app.goto(`#/${id}/${caseIndex}`);
   await expect.poll(() => app.fields.rowLabels()).toEqual(all);
 

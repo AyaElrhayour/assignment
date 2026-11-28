@@ -140,6 +140,14 @@ export function overlappingPair():
   return undefined;
 }
 
+export function panelLabels(catalog: Catalog, fields: FieldDef[] = catalog.fields): string[] {
+  return catalog.sections.flatMap((s) => fields.filter((f) => f.section === s.id)).map((f) => f.label);
+}
+
+export function populatedSections(catalog: Catalog): string[] {
+  return catalog.sections.filter((s) => catalog.fields.some((f) => f.section === s.id)).map((s) => s.label);
+}
+
 export type ExtractedExample = { docId: string; caseIndex: number; field: FieldDef; value: unknown };
 
 export function extractedExample(type: string, catalog: Catalog = loadCatalog()): ExtractedExample | null {
@@ -149,7 +157,7 @@ export function extractedExample(type: string, catalog: Catalog = loadCatalog())
       for (const field of fields) {
         const result = output.fields[field.id];
         const empty = Array.isArray(result?.value) && type === "string_list" && result.value.length === 0;
-        if (result?.status === "extracted" && result.value !== undefined && !empty) {
+        if (result?.status === "extracted" && result.value !== undefined && result.value !== "" && !empty) {
           return { docId, caseIndex: output.case_index, field, value: result.value };
         }
       }
