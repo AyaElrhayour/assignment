@@ -65,16 +65,39 @@ export interface Extraction {
   cases: CaseOutput[];
 }
 
+export interface Progress {
+  reviewed: number;
+  total: number;
+}
+
 export interface DocumentSummary {
   id: string;
   title: string;
   caseCount: number;
   flags: string[];
+  progress: Progress;
 }
+
+export type ReviewAction = "accept" | "reject" | "edit";
+
+export interface ReviewEntry {
+  action: ReviewAction;
+  value?: JsonValue;
+  at: string;
+}
+
+export interface ReviewRequest {
+  action: ReviewAction | "clear";
+  value?: JsonValue;
+}
+
+/** Reviewer decisions keyed by case index, then field id. */
+export type Review = Record<string, Record<string, ReviewEntry>>;
 
 export interface DocumentDetail {
   id: string;
   title: string;
   text: string;
   extraction: Extraction;
+  review: Review;
 }

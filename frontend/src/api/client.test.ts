@@ -46,6 +46,35 @@ describe("api client", () => {
     });
   });
 
+  it("sends a review action as a PATCH and returns the stored entry", async () => {
+    const calls: { url: string; init?: RequestInit }[] = [];
+    const impl = (async (url: string, init?: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify({ action: "edit", value: 45, at: "t" }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }) as typeof fetch;
+    const entry = await createApi(impl).review("D 1", 1, "f_x", { action: "edit", value: 45 });
+    expect(entry).toEqual({ action: "edit", value: 45, at: "t" });
+    expect(calls[0]!.url).toBe("/api/documents/D%201/cases/1/fields/f_x");
+    expect(calls[0]!.init?.method).toBe("PATCH");
+    expect(JSON.parse(String(calls[0]!.init?.body))).toEqual({ action: "edit", value: 45 });
+  });
+
+  it("returns null when a review is cleared", async () => {
+    const impl = (async () => new Response(null, { status: 204 })) as typeof fetch;
+    expect(await createApi(impl).review("D1", 0, "f_x", { action: "clear" })).toBeNull();
+  });
+
+  it("surfaces the reason a review was refused", async () => {
+    const f = fakeFetch(400, { error: "bad_request", message: "Value 200 is not valid for Age: above max 120" });
+    await expect(createApi(f.impl).review("D1", 0, "f_x", { action: "edit", value: 200 })).rejects.toMatchObject({
+      status: 400,
+      message: "Value 200 is not valid for Age: above max 120",
+    });
+  });
+
   it("reports a network failure as ApiError with status 0", async () => {
     const failing = (async () => {
       throw new TypeError("Failed to fetch");

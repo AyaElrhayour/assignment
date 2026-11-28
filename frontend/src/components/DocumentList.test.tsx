@@ -3,8 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { DocumentList } from "./DocumentList";
 
 const documents = [
-  { id: "A1", title: "First", caseCount: 1, flags: [] },
-  { id: "B2", title: "Second", caseCount: 0, flags: ["no_adverse_event", "no_case_reason: nobody took it"] },
+  { id: "A1", title: "First", caseCount: 1, flags: [], progress: { reviewed: 4, total: 16 } },
+  {
+    id: "B2",
+    title: "Second",
+    caseCount: 0,
+    flags: ["no_adverse_event", "no_case_reason: nobody took it"],
+    progress: { reviewed: 0, total: 0 },
+  },
 ];
 
 describe("DocumentList", () => {
@@ -16,6 +22,14 @@ describe("DocumentList", () => {
     expect(within(second).getByText("no adverse event")).toBeInTheDocument();
     expect(within(second).queryByText(/nobody took it/)).toBeNull();
     expect(within(screen.getByText("First").closest("a")!).getByText("1 case")).toBeInTheDocument();
+  });
+
+  it("shows review progress for documents with cases", () => {
+    render(<DocumentList documents={documents} selectedId={null} onSelect={vi.fn()} />);
+    const bar = screen.getByRole("progressbar", { name: "First: 4 of 16 fields reviewed" });
+    expect(bar).toHaveAttribute("aria-valuenow", "4");
+    expect(bar).toHaveAttribute("aria-valuemax", "16");
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
   });
 
   it("selects a document without leaving the page", async () => {

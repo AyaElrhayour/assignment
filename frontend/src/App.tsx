@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError, api as defaultApi, type Api } from "./api/client";
-import type { Catalog, DocumentDetail, DocumentSummary } from "./api/types";
+import type { Catalog, DocumentDetail, DocumentSummary, JsonValue, ReviewAction } from "./api/types";
 import { CaseTabs } from "./components/CaseTabs";
 import { DocumentList } from "./components/DocumentList";
 import { DocumentText } from "./components/DocumentText";
@@ -106,6 +106,33 @@ export function App({ api = defaultApi }: { api?: Api }) {
     (caseIndex: number) => setSelection((s) => ({ ...s, caseIndex, fieldId: null })),
     [],
   );
+  const reviewField = useCallback(
+    async (fieldId: string, action: ReviewAction | "clear", value?: JsonValue) => {
+      if (!doc || !caseOutput) {
+        return;
+      }
+      const caseKey = String(caseOutput.case_index);
+      const entry = await api.review(doc.id, caseOutput.case_index, fieldId, {
+        action,
+        ...(value === undefined ? {} : { value }),
+      });
+      setDetail((d) => {
+        if (d?.state !== "ready") {
+          return d;
+        }
+        const byCase = { ...(d.data.review[caseKey] ?? {}) };
+        if (entry) {
+          byCase[fieldId] = entry;
+        } else {
+          delete byCase[fieldId];
+        }
+        return { state: "ready", data: { ...d.data, review: { ...d.data.review, [caseKey]: byCase } } };
+      });
+      const documents = await api.documents();
+      setBase((b) => (b.state === "ready" ? { state: "ready", data: { ...b.data, documents } } : b));
+    },
+    [api, doc, caseOutput],
+  );
   const selectField = useCallback((fieldId: string) => {
     setSelection((s) => ({ ...s, fieldId }));
     if (isNarrow()) {
@@ -190,6 +217,8 @@ export function App({ api = defaultApi }: { api?: Api }) {
                   selectedFieldId={selection.fieldId}
                   onSelectField={selectField}
                   filter={filter}
+                  review={doc.review?.[String(caseOutput.case_index)] ?? {}}
+                  onReview={reviewField}
                 />
               </>
             ) : (

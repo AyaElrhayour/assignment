@@ -1,4 +1,4 @@
-import type { Catalog, DocumentDetail, DocumentSummary } from "./types";
+import type { Catalog, DocumentDetail, DocumentSummary, ReviewEntry, ReviewRequest } from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -14,26 +14,35 @@ export interface Api {
   catalog(): Promise<Catalog>;
   documents(): Promise<DocumentSummary[]>;
   document(id: string): Promise<DocumentDetail>;
+  review(docId: string, caseIndex: number, fieldId: string, request: ReviewRequest): Promise<ReviewEntry | null>;
 }
 
 export function createApi(fetchImpl: typeof fetch = (...args) => fetch(...args)): Api {
-  async function get<T>(path: string): Promise<T> {
+  async function call<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
-      response = await fetchImpl(path);
+      response = await (init ? fetchImpl(path, init) : fetchImpl(path));
     } catch (e) {
       throw new ApiError(0, `Cannot reach the API: ${e instanceof Error ? e.message : String(e)}`);
     }
     if (!response.ok) {
       throw new ApiError(response.status, await errorMessage(response));
     }
+    if (response.status === 204) {
+      return null as T;
+    }
     return (await response.json()) as T;
   }
 
   return {
-    catalog: () => get<Catalog>("/api/catalog"),
-    documents: () => get<DocumentSummary[]>("/api/documents"),
-    document: (id) => get<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
+    catalog: () => call<Catalog>("/api/catalog"),
+    documents: () => call<DocumentSummary[]>("/api/documents"),
+    document: (id) => call<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
+    review: (docId, caseIndex, fieldId, request) =>
+      call<ReviewEntry | null>(
+        `/api/documents/${encodeURIComponent(docId)}/cases/${caseIndex}/fields/${encodeURIComponent(fieldId)}`,
+        { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request) },
+      ),
   };
 }
 

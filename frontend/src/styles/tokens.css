@@ -45,6 +45,9 @@
   --risk-medium-bg: #fbf5d5;
   --risk-high: #136c34;
   --risk-high-bg: #e2f4e8;
+
+  --edit: #5b3cc4;
+  --edit-bg: #efeafd;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,6 +76,9 @@
     --risk-medium-bg: #3a320e;
     --risk-high: #8fdba8;
     --risk-high-bg: #133821;
+
+    --edit: #c4b5fd;
+    --edit-bg: #2a2147;
   }
 }
 

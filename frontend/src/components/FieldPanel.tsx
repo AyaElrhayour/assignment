@@ -1,6 +1,6 @@
-import type { Catalog, CaseOutput, FieldDef } from "../api/types";
+import type { Catalog, CaseOutput, FieldDef, ReviewEntry } from "../api/types";
 import { fieldRisk, type Risk } from "../lib/risk";
-import { FieldRow } from "./FieldRow";
+import { FieldRow, type OnReview } from "./FieldRow";
 
 interface Props {
   catalog: Catalog;
@@ -8,9 +8,19 @@ interface Props {
   selectedFieldId: string | null;
   onSelectField: (fieldId: string) => void;
   filter?: Risk | null;
+  review?: Record<string, ReviewEntry>;
+  onReview?: (fieldId: string, ...args: Parameters<OnReview>) => Promise<void>;
 }
 
-export function FieldPanel({ catalog, caseOutput, selectedFieldId, onSelectField, filter = null }: Props) {
+export function FieldPanel({
+  catalog,
+  caseOutput,
+  selectedFieldId,
+  onSelectField,
+  filter = null,
+  review = {},
+  onReview,
+}: Props) {
   const visible = (f: FieldDef) => filter === null || fieldRisk(caseOutput.fields[f.id]) === filter;
   return (
     <div className="field-panel">
@@ -26,6 +36,8 @@ export function FieldPanel({ catalog, caseOutput, selectedFieldId, onSelectField
               result={caseOutput.fields[f.id]}
               selected={f.id === selectedFieldId}
               onSelect={onSelectField}
+              review={review[f.id]}
+              onReview={onReview && ((action, value) => onReview(f.id, action, value))}
             />
           ))}
         </section>

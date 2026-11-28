@@ -77,6 +77,29 @@ describe("App", () => {
     Reflect.deleteProperty(window, "matchMedia");
   });
 
+  it("stores a review decision, shows it and refreshes the document progress", async () => {
+    const review = vi.fn(async (_id: string, _c: number, _f: string, request: { action: string; value?: unknown }) =>
+      request.action === "clear" ? null : { ...request, at: "t" },
+    );
+    let listed = 0;
+    const api = fakeApi({
+      review: review as never,
+      documents: async () => {
+        listed++;
+        return fakeApi().documents();
+      },
+    });
+    window.history.replaceState(null, "", "/#/T1/0");
+    render(<App api={api} />);
+    const row = (await screen.findAllByTestId("field-row")).find((r) => r.dataset.field === "f_years")!;
+
+    await userEvent.click(within(row).getByRole("button", { name: "Accept" }));
+
+    expect(review).toHaveBeenCalledWith("T1", 0, "f_years", { action: "accept" });
+    expect(await within(row).findByText("Accepted")).toBeInTheDocument();
+    expect(listed).toBe(2);
+  });
+
   it("shows a document error in the text pane with a retry, keeping the list", async () => {
     let calls = 0;
     const api = fakeApi({
@@ -176,6 +199,7 @@ describe("App", () => {
         id,
         title: "Complaint",
         text: "Text.\n",
+        review: {},
         extraction: {
           document_id: id,
           catalog_version: "t-1",

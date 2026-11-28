@@ -42,6 +42,7 @@ export const detail: DocumentDetail = {
   id: "T1",
   title: "Report title",
   text,
+  review: {},
   extraction: {
     document_id: "T1",
     catalog_version: "t-1",
@@ -88,8 +89,8 @@ export const detail: DocumentDetail = {
 };
 
 export const summaries: DocumentSummary[] = [
-  { id: "T1", title: "Report title", caseCount: 2, flags: ["multiple_patients"] },
-  { id: "T2", title: "Second report", caseCount: 0, flags: ["no_adverse_event"] },
+  { id: "T1", title: "Report title", caseCount: 2, flags: ["multiple_patients"], progress: { reviewed: 0, total: 14 } },
+  { id: "T2", title: "Second report", caseCount: 0, flags: ["no_adverse_event"], progress: { reviewed: 0, total: 0 } },
 ];
 
 export function fakeApi(overrides: Partial<Api> = {}): Api {
@@ -104,8 +105,13 @@ export function fakeApi(overrides: Partial<Api> = {}): Api {
         id,
         title: "Second report",
         text: "Nothing happened.\n",
+        review: {},
         extraction: { document_id: id, catalog_version: "t-1", model: "anthropic/m", flags: ["no_adverse_event"], cases: [] },
       };
+    },
+    review: async (_id, _caseIndex, _fieldId, request) => {
+      const { action, value } = request;
+      return action === "clear" ? null : { action, ...(value === undefined ? {} : { value }), at: "2026-11-28T09:00:00Z" };
     },
     ...overrides,
   };
