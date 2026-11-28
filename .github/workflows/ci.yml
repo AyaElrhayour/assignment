@@ -39,7 +39,7 @@ jobs:
       - name: Replay reproduces out/
         run: |
           ./replay.sh
-          git diff --exit-code out/
+          git diff --exit-code out/ && test -z "$(git status --porcelain out/)"
 
       - name: End-to-end tests
         working-directory: e2e
@@ -47,7 +47,7 @@ jobs:
           CI: "true"
         run: |
           npm ci
-          npx tsc --noEmit
+          npm run typecheck
           npm test
 
       - name: Upload Playwright evidence

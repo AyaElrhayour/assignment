@@ -1,11 +1,11 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
 import { ShortcutsDialog } from "../pages/ShortcutsDialog.js";
-import { loadCatalog, loadOutput, outputIds, panelLabels } from "../support/oracle.js";
+import { loadCatalog, distinctDocumentsWithCases, loadOutput, panelLabels } from "../support/oracle.js";
 import { clearAll } from "../support/review.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
-const docId = outputIds()[2]!;
+const docId = distinctDocumentsWithCases(2)[1]!;
 const caseIndex = loadOutput(docId).cases[0]!.case_index;
 const labels = panelLabels(catalog);
 
@@ -62,7 +62,7 @@ test("? opens the shortcuts list and Esc closes it", async ({ page }) => {
 test("keys do nothing while typing in an edit box", async ({ page }) => {
   const app = new ReviewApp(page);
   const field = catalog.fields.find((f) => f.type === "string")!;
-  const label = panelLabels(catalog, [field])[0]!;
+  const label = field.label;
   await app.fields.select(label);
   await expect.poll(() => app.fields.isSelected(label)).toBe(true);
 

@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { loadCatalog, loadOutput, outputIds, type Catalog } from "../support/oracle.js";
+import { firstOutputId, loadCatalog, loadOutput, outputIds, type Catalog } from "../support/oracle.js";
 import { PORTS, PROBE_OUT } from "../support/paths.js";
 import { PROBE_FIELDS } from "../support/probe.js";
 import { expect, test } from "../support/test.js";
@@ -10,11 +10,8 @@ const sectionLabel = baseCatalog.sections.find((s) => s.id === sectionId)!.label
 const probeType = (type: string) => PROBE_FIELDS.find((f) => f.type === type)!;
 const probeApi = `http://localhost:${PORTS.probeApi}`;
 
-function firstDocWithCase(): string {
-  const id = outputIds(PROBE_OUT).find((docId) => loadOutput(docId, PROBE_OUT).cases.length > 0);
-  if (!id) throw new Error("no probe output has a case");
-  return id;
-}
+const firstDocWithCase = () => firstOutputId((output) => output.cases.length > 0, PROBE_OUT);
+const missingNote = "may be newer than the recording";
 
 test("replay with the changed catalog gives every probe field as unknown with the note", () => {
   const ids = outputIds(PROBE_OUT);
@@ -26,10 +23,16 @@ test("replay with the changed catalog gives every probe field as unknown with th
     for (const [i, c] of changed.cases.entries()) {
       for (const probe of PROBE_FIELDS) {
         expect(c.fields[probe.id]?.status, `${id} case ${i} ${probe.id}`).toBe("unknown");
-        expect(c.fields[probe.id]?.note, `${id} case ${i} ${probe.id}`).toContain("may be newer than the recording");
+        expect(c.fields[probe.id]?.note, `${id} case ${i} ${probe.id}`).toContain(missingNote);
       }
       for (const field of baseCatalog.fields) {
-        expect(c.fields[field.id], `${id} case ${i} ${field.id}`).toEqual(original.cases[i]!.fields[field.id]);
+        const recorded = original.cases[i]!.fields[field.id];
+        if (recorded) {
+          expect(c.fields[field.id], `${id} case ${i} ${field.id}`).toEqual(recorded);
+        } else {
+          expect(c.fields[field.id]?.status, `${id} case ${i} ${field.id}`).toBe("unknown");
+          expect(c.fields[field.id]?.note, `${id} case ${i} ${field.id}`).toContain(missingNote);
+        }
       }
     }
   }

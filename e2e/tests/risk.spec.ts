@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { loadCatalog, loadOutput, outputIds, panelLabels, riskCounts, riskOf, STATUS_TEXT, type Risk } from "../support/oracle.js";
+import { loadCatalog, loadOutput, outputIds, panelLabels, riskCounts, riskOf, statusText, type Risk } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
@@ -62,6 +62,6 @@ test("status is written as text on every row", async ({ page }) => {
   await expect(app.fields.row(catalog.fields[0]!.label)).toBeVisible();
 
   for (const field of catalog.fields) {
-    await expect(app.fields.badge(field.label)).toContainText(STATUS_TEXT[riskOf(output.fields[field.id])]);
+    await expect(app.fields.badge(field.label)).toContainText(statusText(output.fields[field.id]));
   }
 });

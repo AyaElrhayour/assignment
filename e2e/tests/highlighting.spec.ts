@@ -1,5 +1,7 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
 import {
+  type DocumentOutput,
+  firstOutputId,
   loadCatalog,
   loadOutput,
   loadText,
@@ -11,21 +13,17 @@ import {
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
-const labelOf = (id: string) => catalog.fields.find((f) => f.id === id)?.label ?? id;
+const labelOf = (id: string) => catalog.fields.find((f) => f.id === id)!.label;
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 const exactMark = (app: ReviewApp, quote: string) =>
   app.text.root.locator("mark.cite").filter({ hasText: new RegExp(`^\\s*${norm(quote).replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")}\\s*$`) });
 const squash = (s: string) => s.replace(/\s+/g, "");
 
-function firstDoc(): string {
-  const [id] = outputIds();
-  if (!id) throw new Error("the output folder holds no documents");
-  return id;
-}
+const hasCase = (output: DocumentOutput) => output.cases.length > 0;
 
 test("selecting a field marks its quotes strongly and scrolls the first into view", async ({ page }) => {
   const app = new ReviewApp(page);
-  const id = outputIds().find((d) => loadOutput(d).cases[0]?.fields) ?? firstDoc();
+  const id = firstOutputId(hasCase);
   const output = loadOutput(id).cases[0]!;
   const [fieldId, result] = Object.entries(output.fields)
     .filter(([, r]) => r.status === "extracted")
@@ -44,7 +42,7 @@ test("selecting a field marks its quotes strongly and scrolls the first into vie
 
 test("every cited quote is faintly marked", async ({ page }) => {
   const app = new ReviewApp(page);
-  const id = firstDoc();
+  const id = firstOutputId(hasCase);
   const output = loadOutput(id).cases[0]!;
   const text = loadText(id);
   await app.goto(`#/${id}/${output.case_index}`);

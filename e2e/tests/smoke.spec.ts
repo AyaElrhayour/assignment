@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { DocumentList } from "../pages/DocumentList.js";
 import { loadOutput, outputIds } from "../support/oracle.js";
 import { BASE_CATALOG, PORTS } from "../support/paths.js";
 import { expect, test } from "../support/test.js";
@@ -11,7 +12,7 @@ test("the review screen loads with every document in out/", async ({ page }) => 
   const links = page.getByRole("navigation", { name: "Documents" }).getByRole("link");
   await expect(links).toHaveCount(documents.length);
   for (const { id, caseCount } of documents) {
-    const link = page.locator(`a[data-doc="${id}"]`);
+    const link = new DocumentList(page).link(id);
     await expect(link).toContainText(caseCount === 1 ? "1 case" : `${caseCount} cases`);
   }
 });

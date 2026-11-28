@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { type CaseOutput, loadCatalog, loadOutput, loadText, markedSegments, outputIds, panelLabels, riskOf, STATUS_TEXT } from "../support/oracle.js";
+import { type CaseOutput, loadCatalog, loadOutput, loadText, markedSegments, outputIds, panelLabels, statusText } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
@@ -28,7 +28,7 @@ for (const id of outputIds()) {
       await expect.poll(() => app.fields.rowLabels(), `${id} ${c.label} rows`).toEqual(panelLabels(catalog));
       for (const field of catalog.fields) {
         await expect(app.fields.badge(field.label), `${id} ${c.label} ${field.label}`).toHaveText(
-          STATUS_TEXT[riskOf(c.fields[field.id])],
+          statusText(c.fields[field.id]),
         );
       }
       await expect

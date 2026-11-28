@@ -29,12 +29,13 @@ export type DocumentOutput = {
   cases: CaseOutput[];
 };
 
-export const STATUS_TEXT: Record<Risk, string> = {
+export const STATUS_TEXT: Record<Risk | "missing", string> = {
   conflict: "Conflict",
   unknown: "Unknown",
   low: "Low",
   medium: "Medium",
   high: "High",
+  missing: "Not in output",
 };
 
 export function loadCatalog(path: string = BASE_CATALOG): Catalog {
@@ -46,6 +47,22 @@ export function outputIds(outDir: string = OUT_DIR): string[] {
     .filter((name) => name.endsWith(".json") && name !== "duplicates.json")
     .map((name) => name.replace(/\.json$/, ""))
     .sort();
+}
+
+export function firstOutputId(predicate: (output: DocumentOutput) => boolean = () => true, outDir: string = OUT_DIR): string {
+  const id = outputIds(outDir).find((candidate) => predicate(loadOutput(candidate, outDir)));
+  if (!id) throw new Error(`no document in ${outDir} matches`);
+  return id;
+}
+
+export function distinctDocumentsWithCases(count: number): string[] {
+  const ids = outputIds().filter((id) => loadOutput(id).cases.length > 0);
+  if (ids.length < count) throw new Error(`need ${count} documents with a case in out/, found ${ids.length}`);
+  return ids.slice(0, count);
+}
+
+export function statusText(result: FieldResult | undefined): string {
+  return result ? STATUS_TEXT[riskOf(result)] : STATUS_TEXT.missing;
 }
 
 export function loadOutput(id: string, outDir: string = OUT_DIR): DocumentOutput {

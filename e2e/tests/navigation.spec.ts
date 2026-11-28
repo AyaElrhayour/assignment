@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { loadCatalog, loadOutput, outputIds } from "../support/oracle.js";
+import { firstOutputId, loadCatalog, loadOutput, outputIds } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 function firstIdWhere(predicate: (id: string) => boolean, what: string): string {
@@ -8,17 +8,11 @@ function firstIdWhere(predicate: (id: string) => boolean, what: string): string 
   return id;
 }
 
-function firstId(): string {
-  const [id] = outputIds();
-  if (!id) throw new Error("the output folder holds no documents");
-  return id;
-}
-
 const multiCase = () => firstIdWhere((id) => loadOutput(id).cases.length >= 2, "two or more cases");
 
 test("opening a document shows its title and id and puts it in the URL", async ({ page }) => {
   const app = new ReviewApp(page);
-  const id = firstId();
+  const id = firstOutputId();
   await app.goto();
   const title = (await app.documents.link(id).locator(".doc-title").textContent()) ?? "";
   expect(title).not.toBe("");
@@ -59,7 +53,6 @@ test("the selection survives a reload", async ({ page }) => {
 
   await expect(app.fields.caseTab(cases[1]!.label)).toHaveAttribute("aria-selected", "true");
   await expect(app.fields.row(field.label).locator(".field-head")).toHaveAttribute("aria-pressed", "true");
-  expect(await app.fields.isSelected(field.label)).toBe(true);
 });
 
 test("a document with no case explains why", async ({ page }) => {

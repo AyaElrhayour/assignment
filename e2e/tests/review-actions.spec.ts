@@ -1,9 +1,8 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
 import {
   loadCatalog,
+  distinctDocumentsWithCases,
   loadOutput,
-  outputIds,
-  panelLabels,
   type CaseOutput,
   type FieldDef,
 } from "../support/oracle.js";
@@ -11,7 +10,7 @@ import { clearAll, reviewFile } from "../support/review.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
-const docId = outputIds()[1]!;
+const docId = distinctDocumentsWithCases(2)[0]!;
 const output = loadOutput(docId);
 
 function extractedIn(c: CaseOutput, types: string[]): FieldDef | undefined {
@@ -29,7 +28,7 @@ function target(types: string[]): { c: CaseOutput; field: FieldDef } {
 function firstExtractedLabel(c: CaseOutput): string {
   const field = catalog.fields.find((f) => c.fields[f.id]?.status === "extracted");
   if (!field) throw new Error(`${docId} case ${c.case_index} has no extracted field`);
-  return panelLabels(catalog, [field])[0]!;
+  return field.label;
 }
 
 function validNewValue(field: FieldDef, old: number): number {
@@ -37,8 +36,8 @@ function validNewValue(field: FieldDef, old: number): number {
   const candidates = [old + 1, old - 1, min, max].filter(
     (v): v is number => v !== undefined && v !== old && (min === undefined || v >= min) && (max === undefined || v <= max),
   );
-  if (!candidates[0] && candidates[0] !== 0) throw new Error(`no valid replacement for ${field.id}`);
-  return candidates[0];
+  if (candidates.length === 0) throw new Error(`no valid replacement for ${field.id}`);
+  return candidates[0]!;
 }
 
 test.afterEach(async ({ request }) => {
@@ -82,7 +81,7 @@ test("a valid edit is saved and shown apart from the model value", async ({ page
   const { c, field } = target(["integer", "number"]);
   const old = c.fields[field.id]!.value as number;
   const next = validNewValue(field, old);
-  const label = panelLabels(catalog, [field])[0]!;
+  const label = field.label;
   await app.goto(`#/${docId}/${c.case_index}`);
 
   const form = await app.fields.edit(label);
@@ -105,7 +104,7 @@ test.describe("refused edit", () => {
     if (!field) throw new Error("no catalog field has a max or a pattern");
     const c = output.cases.find((x) => x.fields[field.id]);
     if (!c) throw new Error(`${docId} has no case with ${field.id}`);
-    const label = panelLabels(catalog, [field])[0]!;
+    const label = field.label;
     const bad = withMax ? String(withMax.validation!.max! + 1) : "not a match 123";
     await app.goto(`#/${docId}/${c.case_index}`);
 

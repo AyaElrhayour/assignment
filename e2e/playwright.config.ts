@@ -31,6 +31,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: process.env.CI ? 1 : undefined,
   retries: process.env.CI ? 1 : 0,
+  failOnFlakyTests: !!process.env.CI,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     channel: "chrome",

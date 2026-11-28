@@ -98,6 +98,12 @@ Variables:
 - No flaky mark: nothing passes only on retry.
 - `git status` shows no change in `review/`, `out/` or `fixtures/` after a run.
 
+## Deviations from the design
+
+- Setup is `scripts/prepare.mjs` chained in `npm test`, not a Playwright `globalSetup`. A bare `npx playwright test`
+  skips it, so always run `npm test`.
+- `frontend/vite.config.ts` has `@types/node` and a triple-slash `node` reference so it type-checks.
+
 ## Risks and mitigations
 
 | Risk | Mitigation |

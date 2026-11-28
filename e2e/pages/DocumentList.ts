@@ -11,12 +11,6 @@ export class DocumentList {
     await this.link(id).click();
   }
 
-  async ids(): Promise<string[]> {
-    return this.page
-      .locator('nav[aria-label="Documents"] a[data-doc]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("data-doc") ?? ""));
-  }
-
   progress(id: string): Locator {
     return this.link(id).getByRole("progressbar");
   }
