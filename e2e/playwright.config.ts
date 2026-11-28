@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { PORTS, REPO, REVIEW_DIR } from "./support/paths.js";
+import { PORTS, PROBE_CATALOG, PROBE_OUT, PROBE_REVIEW, REPO, REVIEW_DIR } from "./support/paths.js";
 
 // Playwright merges process.env into every webServer env, so omitting the keys from `env` would not remove them.
 for (const name of ["ANTHROPIC_API_KEY", "GEMINI_API_KEY"]) delete process.env[name];
@@ -52,5 +52,11 @@ export default defineConfig({
   webServer: [
     api(PORTS.api, { CASEINTAKE_PATHS_REVIEW: REVIEW_DIR }),
     ui(PORTS.ui, PORTS.api),
+    api(PORTS.probeApi, {
+      CASEINTAKE_PATHS_CATALOG: PROBE_CATALOG,
+      CASEINTAKE_PATHS_OUT: PROBE_OUT,
+      CASEINTAKE_PATHS_REVIEW: PROBE_REVIEW,
+    }),
+    ui(PORTS.probeUi, PORTS.probeApi),
   ],
 });

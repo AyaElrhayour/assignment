@@ -1,0 +1,19 @@
+[
+  { "id": "e2e_probe_string", "label": "E2E probe string", "type": "string", "validation": { "pattern": "^[A-Z]{2}$" } },
+  { "id": "e2e_probe_integer", "label": "E2E probe integer", "type": "integer", "validation": { "min": 0, "max": 10 } },
+  { "id": "e2e_probe_number", "label": "E2E probe number", "type": "number" },
+  { "id": "e2e_probe_date", "label": "E2E probe date", "type": "date" },
+  {
+    "id": "e2e_probe_coded",
+    "label": "E2E probe coded",
+    "type": "coded",
+    "options": [{ "code": "yes", "label": "Yes" }, { "code": "no", "label": "No" }]
+  },
+  {
+    "id": "e2e_probe_coded_multi",
+    "label": "E2E probe coded_multi",
+    "type": "coded_multi",
+    "options": [{ "code": "red", "label": "Red" }, { "code": "blue", "label": "Blue" }]
+  },
+  { "id": "e2e_probe_string_list", "label": "E2E probe string_list", "type": "string_list" }
+]
