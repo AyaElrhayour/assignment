@@ -320,7 +320,7 @@ every case). A data-driven sweep opens every document, so a new document needs n
 traceability table are in `e2e/TEST-PLAN.md`.
 
 It is there to protect the live tasks. After a new document or a catalog change, one command says whether anything a
-reviewer sees broke. It runs in GitHub Actions with the backend and frontend tests and the replay check.
+reviewer sees broke. To rehearse an edited catalog, `E2E_CATALOG=<catalog> npm test -- --project=catalog-change` builds the probe copy from it; the variable also becomes the oracle's catalog, so it is only for that project. It runs in GitHub Actions with the backend and frontend tests and the replay check.
 
 Three small deviations from the design: no video on failure (it needs a download; traces and screenshots are kept),
 Vite runs with `--bypass-lock` so the suite can run while `start.sh` is up, and `frontend/index.html` has a `data:`

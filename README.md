@@ -91,7 +91,7 @@ Playwright starts its own API and UI, drives the real screen in Google Chrome an
 so the suite can run while `start.sh` is up. The suite never changes `review/`, `out/` or `fixtures/`.
 
 - `E2E_CATALOG=path/to/catalog.json`: base catalog for the `catalog-change` probe copy, to rehearse a catalog
-  edited live.
+  edited live. It also becomes the oracle's catalog, so use it only with `--project=catalog-change`.
 - `E2E_OUT=path/to/out`: redirects the expected data only. The API still serves the real `out/`. It exists to show
   that the per-document check fails on bad data.
 

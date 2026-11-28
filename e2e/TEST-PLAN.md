@@ -58,7 +58,8 @@ Needs the installed Google Chrome (no browser download) and a JDK 21 with `javac
 
 Variables:
 
-- `E2E_CATALOG`: base catalog for the probe copy. Use it to rehearse a catalog edited live.
+- `E2E_CATALOG`: base catalog for the probe copy. Use it to rehearse a catalog edited live. It also becomes the oracle's catalog, so use it only with
+  `--project=catalog-change`.
 - `E2E_OUT`: folder for the oracle's expected data only.
 
 ## Traceability
@@ -93,7 +94,7 @@ Variables:
 
 ## Exit criteria
 
-- All 57 tests pass in both projects (12 spec files).
+- All 57 tests across the two projects pass (12 spec files).
 - No flaky mark: nothing passes only on retry.
 - `git status` shows no change in `review/`, `out/` or `fixtures/` after a run.
 
@@ -113,4 +114,4 @@ Variables:
 - **New document.** After `./run-pipeline.sh --only D09`, run `cd e2e && npm test`. `all-documents.spec.ts` covers it
   with no new test.
 - **Catalog change.** Run `E2E_CATALOG=<edited catalog> npm test -- --project=catalog-change`. The probe copy is built
-  from the edited catalog and the pipeline is replayed against it. After the live run, run the full suite.
+  from the edited catalog (E2E_CATALOG also becomes the oracle's catalog, so do not use it for the full suite) and the pipeline is replayed against it. After the live run, run the full suite.
