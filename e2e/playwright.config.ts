@@ -1,21 +1,14 @@
 import { defineConfig } from "@playwright/test";
 import { PORTS, REPO, REVIEW_DIR } from "./support/paths.js";
 
-const KEY_VARIABLES = ["ANTHROPIC_API_KEY", "GEMINI_API_KEY"];
-
-function cleanEnv(extra: Record<string, string>): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [name, value] of Object.entries(process.env)) {
-    if (value !== undefined && !KEY_VARIABLES.includes(name)) env[name] = value;
-  }
-  return { ...env, ...extra };
-}
+// Playwright merges process.env into every webServer env, so omitting the keys from `env` would not remove them.
+for (const name of ["ANTHROPIC_API_KEY", "GEMINI_API_KEY"]) delete process.env[name];
 
 function api(port: number, extra: Record<string, string>) {
   return {
     command: `java -jar ${REPO}/backend/target/case-intake.jar`,
     cwd: `${REPO}/backend`,
-    env: cleanEnv({ SERVER_PORT: String(port), ...extra }),
+    env: { SERVER_PORT: String(port), ...extra },
     url: `http://localhost:${port}/api/catalog`,
     reuseExistingServer: false,
     timeout: 120_000,
@@ -26,7 +19,7 @@ function ui(port: number, apiPort: number) {
   return {
     command: `npm run dev -- --port ${port} --strictPort --bypass-lock`,
     cwd: `${REPO}/frontend`,
-    env: cleanEnv({ CASEINTAKE_API_URL: `http://localhost:${apiPort}` }),
+    env: { CASEINTAKE_API_URL: `http://localhost:${apiPort}` },
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
     timeout: 120_000,
