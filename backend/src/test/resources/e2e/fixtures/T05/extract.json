@@ -1,0 +1,142 @@
+{
+  "provider_model": "anthropic/claude-sonnet-5-5",
+  "prompt_version": "e2e000000000",
+  "recorded_at": "2026-11-27T00:00:00Z",
+  "attempts": 1,
+  "request": {
+    "model": "claude-sonnet-5-5",
+    "max_tokens": 16000
+  },
+  "response": {
+    "id": "msg_T05_extract",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_T05_extract",
+        "name": "record_extraction",
+        "input": {
+          "document_flags": [],
+          "no_case_reason": null,
+          "cases": [
+            {
+              "label": "Adult, examplol",
+              "fields": {
+                "kind_code": {
+                  "status": "extracted",
+                  "value": "k_adult",
+                  "confidence": "high",
+                  "quotes": [
+                    "An adult"
+                  ]
+                },
+                "item_name": {
+                  "status": "extracted",
+                  "value": "examplol",
+                  "confidence": "high",
+                  "quotes": [
+                    "examplol"
+                  ]
+                },
+                "item_qty": {
+                  "status": "extracted",
+                  "value": 250,
+                  "confidence": "high",
+                  "quotes": [
+                    "250 mg"
+                  ]
+                },
+                "item_unit": {
+                  "status": "extracted",
+                  "value": "u_mg",
+                  "confidence": "high",
+                  "quotes": [
+                    "250 mg"
+                  ]
+                },
+                "seen_on": {
+                  "status": "extracted",
+                  "value": "2025-05-06",
+                  "confidence": "high",
+                  "quotes": [
+                    "seen on 6 May 2025"
+                  ]
+                },
+                "other_items": {
+                  "status": "extracted",
+                  "value": [],
+                  "confidence": "medium",
+                  "quotes": [
+                    "No other items were taken"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "tool_input": {
+    "document_flags": [],
+    "no_case_reason": null,
+    "cases": [
+      {
+        "label": "Adult, examplol",
+        "fields": {
+          "kind_code": {
+            "status": "extracted",
+            "value": "k_adult",
+            "confidence": "high",
+            "quotes": [
+              "An adult"
+            ]
+          },
+          "item_name": {
+            "status": "extracted",
+            "value": "examplol",
+            "confidence": "high",
+            "quotes": [
+              "examplol"
+            ]
+          },
+          "item_qty": {
+            "status": "extracted",
+            "value": 250,
+            "confidence": "high",
+            "quotes": [
+              "250 mg"
+            ]
+          },
+          "item_unit": {
+            "status": "extracted",
+            "value": "u_mg",
+            "confidence": "high",
+            "quotes": [
+              "250 mg"
+            ]
+          },
+          "seen_on": {
+            "status": "extracted",
+            "value": "2025-05-06",
+            "confidence": "high",
+            "quotes": [
+              "seen on 6 May 2025"
+            ]
+          },
+          "other_items": {
+            "status": "extracted",
+            "value": [],
+            "confidence": "medium",
+            "quotes": [
+              "No other items were taken"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

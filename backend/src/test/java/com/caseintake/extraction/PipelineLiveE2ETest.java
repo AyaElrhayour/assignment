@@ -65,7 +65,7 @@ class PipelineLiveE2ETest {
         PromptBuilder prompts = new PromptBuilder(catalog, PromptTemplates.fromClasspath());
         Path out = tmp.resolve("live-out");
         int code = PipelineCommand.execute(new PipelineCommand.Options(Mode.LIVE, docs, resource("catalog.json"), out,
-                fixtures, Set.of()), catalog, prompts, new RecordingProvider(api, new FixtureStore(fixtures),
+                fixtures, Set.of(), false), catalog, prompts, new RecordingProvider(api, new FixtureStore(fixtures),
                 prompts.promptVersion()), PROPS.providerId(), quiet);
         assertThat(code).isZero();
         server.verify();

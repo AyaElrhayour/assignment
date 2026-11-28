@@ -1,0 +1,7 @@
+{
+  "groups" : [ {
+    "document_ids" : [ "S01", "S02" ],
+    "confidence" : "low",
+    "reason" : "Code similarity 0.71 over 15 shared fields; not confirmed by the model (no recording for duplicates S01-S02)."
+  } ]
+}

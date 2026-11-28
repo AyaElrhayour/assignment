@@ -81,6 +81,14 @@ class DocumentRepositoryTest {
     }
 
     @Test
+    void theDuplicatesFileIsNotADocument() throws Exception {
+        Files.writeString(root.resolve("out/duplicates.json"), "{\"groups\":[]}");
+
+        assertThat(repo.list()).extracting(DocumentSummary::id).containsExactly("A1", "B2");
+        assertThat(repo.find("duplicates")).isEmpty();
+    }
+
+    @Test
     void unreadableOutputIsSkippedInTheList() throws Exception {
         Files.writeString(root.resolve("out/D4.json"), "{broken");
 

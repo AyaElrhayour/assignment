@@ -10,6 +10,8 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Map;
+import java.util.List;
 
 /** Deterministic JSON reader/writer for one document's output (UTF-8, LF, trailing newline). */
 public final class OutputWriter {
@@ -19,6 +21,8 @@ public final class OutputWriter {
             .enable(SerializationFeature.INDENT_OUTPUT)
             .disable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
             .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
+
+    public static final String DUPLICATES_FILE = "duplicates.json";
 
     private OutputWriter() {}
 
@@ -34,6 +38,16 @@ public final class OutputWriter {
         try {
             Files.createDirectories(outDir);
             Files.writeString(outDir.resolve(o.documentId() + ".json"), toJson(o), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    public static void writeDuplicates(List<DuplicateGroup> groups, Path outDir) {
+        try {
+            Files.createDirectories(outDir);
+            String json = MAPPER.writeValueAsString(Map.of("groups", groups)).replace("\r\n", "\n") + "\n";
+            Files.writeString(outDir.resolve(DUPLICATES_FILE), json, StandardCharsets.UTF_8);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

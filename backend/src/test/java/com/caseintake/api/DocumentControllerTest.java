@@ -118,6 +118,20 @@ class DocumentControllerTest {
     }
 
     @Test
+    void duplicatesAreServedOrEmpty() throws Exception {
+        mvc.perform(get("/api/duplicates")).andExpect(status().isOk()).andExpect(jsonPath("$.groups").isEmpty());
+
+        Files.writeString(ROOT.resolve("out/duplicates.json"),
+                "{\"groups\":[{\"document_ids\":[\"A1\",\"B2\"],\"confidence\":\"high\",\"reason\":\"r\"}]}");
+        try {
+            mvc.perform(get("/api/duplicates")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.groups[0].document_ids[1]").value("B2"));
+        } finally {
+            Files.delete(ROOT.resolve("out/duplicates.json"));
+        }
+    }
+
+    @Test
     void unknownDocumentIsA404WithAJsonError() throws Exception {
         mvc.perform(get("/api/documents/Z9")).andExpect(status().isNotFound())
                 .andExpect(content().json("{\"error\":\"not_found\",\"message\":\"No document Z9\"}", true));

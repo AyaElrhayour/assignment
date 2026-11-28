@@ -85,6 +85,22 @@ class OutputWriterTest {
     }
 
     @Test
+    void writesDuplicateGroupsInTheSchemaShape(@TempDir Path dir) throws Exception {
+        OutputWriter.writeDuplicates(List.of(new DuplicateGroup(List.of("S01", "S02"),
+                "high", "Same patient.")), dir);
+
+        String text = Files.readString(dir.resolve("duplicates.json"));
+        JsonNode d = new ObjectMapper().readTree(text);
+        assertThat(d.at("/groups/0/document_ids").toString()).isEqualTo("[\"S01\",\"S02\"]");
+        assertThat(d.at("/groups/0/confidence").asText()).isEqualTo("high");
+        assertThat(d.at("/groups/0/reason").asText()).isEqualTo("Same patient.");
+        assertThat(text).endsWith("}\n");
+
+        OutputWriter.writeDuplicates(List.of(), dir);
+        assertThat(new ObjectMapper().readTree(dir.resolve("duplicates.json").toFile()).get("groups")).isEmpty();
+    }
+
+    @Test
     void statusInvariantsAreEnforced() {
         List<Provenance> p = List.of(new Provenance("q", 0, 1));
         JsonNode v = F.textNode("x");

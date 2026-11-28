@@ -4,6 +4,7 @@ import com.caseintake.catalog.Catalog;
 import com.caseintake.catalog.FieldDef;
 import com.caseintake.extraction.DocumentSource;
 import com.caseintake.extraction.SourceDoc;
+import com.caseintake.output.OutputWriter;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -48,7 +49,7 @@ public class DocumentRepository {
 
     public Optional<DocumentDetail> find(String id) {
         Path file = paths.outDir().resolve(id + SUFFIX);
-        if (!Files.isRegularFile(file)) {
+        if (!Files.isRegularFile(file) || file.getFileName().toString().equals(OutputWriter.DUPLICATES_FILE)) {
             return Optional.empty();
         }
         String text = text(id);
@@ -76,7 +77,8 @@ public class DocumentRepository {
             return List.of();
         }
         try (Stream<Path> s = Files.list(paths.outDir())) {
-            return s.filter(p -> p.getFileName().toString().endsWith(SUFFIX)).sorted().toList();
+            return s.filter(p -> p.getFileName().toString().endsWith(SUFFIX))
+                    .filter(p -> !p.getFileName().toString().equals(OutputWriter.DUPLICATES_FILE)).sorted().toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

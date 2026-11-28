@@ -40,6 +40,16 @@ class PipelineCommandTest {
     }
 
     @Test
+    void duplicatesOnlyIsAFlagWithoutAValue() {
+        PipelineCommand.Options o = PipelineCommand.parse(new String[] {"--mode", "live", "--duplicates-only",
+                "--out", "o"});
+
+        assertThat(o.duplicatesOnly()).isTrue();
+        assertThat(o.out()).isEqualTo(Path.of("o"));
+        assertThat(PipelineCommand.parse(new String[0]).duplicatesOnly()).isFalse();
+    }
+
+    @Test
     void defaultsToReplayOfTheRepositoryLayout() {
         PipelineCommand.Options o = PipelineCommand.parse(new String[0]);
 

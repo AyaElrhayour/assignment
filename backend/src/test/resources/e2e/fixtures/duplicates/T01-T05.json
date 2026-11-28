@@ -1,0 +1,33 @@
+{
+  "provider_model": "anthropic/claude-sonnet-5-5",
+  "prompt_version": "e2e000000000",
+  "recorded_at": "2026-11-28T00:00:00Z",
+  "attempts": 1,
+  "request": {
+    "model": "claude-sonnet-5-5"
+  },
+  "response": {
+    "id": "msg_dup",
+    "type": "message",
+    "role": "assistant",
+    "model": "claude-sonnet-5-5",
+    "stop_reason": "tool_use",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_dup",
+        "name": "record_duplicate_verdict",
+        "input": {
+          "same_case": true,
+          "confidence": "high",
+          "reason": "Same adult, same examplol dose and dates; a follow-up of the same report."
+        }
+      }
+    ]
+  },
+  "tool_input": {
+    "same_case": true,
+    "confidence": "high",
+    "reason": "Same adult, same examplol dose and dates; a follow-up of the same report."
+  }
+}

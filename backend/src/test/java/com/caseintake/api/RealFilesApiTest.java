@@ -33,7 +33,8 @@ class RealFilesApiTest {
     void everyCommittedOutputIsListedAndServedWithItsText() throws Exception {
         JsonNode list = getJson("/api/documents");
         try (Stream<Path> outs = Files.list(Path.of("../out"))) {
-            assertThat(list.size()).isEqualTo((int) outs.filter(p -> p.toString().endsWith(".json")).count());
+            assertThat(list.size()).isEqualTo((int) outs.filter(p -> p.toString().endsWith(".json"))
+                    .filter(p -> !p.getFileName().toString().equals("duplicates.json")).count());
         }
         assertThat(list.size()).isPositive();
         for (JsonNode summary : list) {

@@ -45,8 +45,9 @@ class PipelineReplayE2ETest {
     void replayReproducesTheExpectedOutput() {
         Path out = replay(resource("catalog.json"));
 
-        assertThat(E2eFiles.fileNames(out)).containsExactly("T01.json", "T02.json");
+        assertThat(E2eFiles.fileNames(out)).containsExactly("T01.json", "T02.json", "duplicates.json");
         assertThat(read(out.resolve("T01.json"))).isEqualTo(read(resource("expected/T01.json")));
+        assertThat(read(out.resolve("duplicates.json")).get("groups")).isEmpty();
     }
 
     @Test
@@ -71,6 +72,9 @@ class PipelineReplayE2ETest {
         Path out = replay(catalog);
 
         for (String name : E2eFiles.fileNames(out)) {
+            if (name.equals("duplicates.json")) {
+                continue;
+            }
             for (JsonNode c : read(out.resolve(name)).get("cases")) {
                 assertThat(c.at("/fields/extra_mark")).isEqualTo(MAPPER.createObjectNode().put("status", "unknown")
                         .put("note", E2eFiles.MISSING_NOTE));
@@ -123,11 +127,43 @@ class PipelineReplayE2ETest {
 
         Path out = replay(resource("catalog.json"), docs, "out");
 
-        assertThat(E2eFiles.fileNames(out)).containsExactly("T01.json", "T02.json", "T03.json");
+        assertThat(E2eFiles.fileNames(out)).containsExactly("T01.json", "T02.json", "T03.json", "duplicates.json");
         JsonNode t03 = read(out.resolve("T03.json"));
         assertThat(t03.get("flags")).containsExactly(MAPPER.getNodeFactory().textNode("unsupported_format"));
         assertThat(t03.get("cases")).isEmpty();
         assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("T04  skipped: no recording");
+    }
+
+    @Test
+    void twoReportsOfTheSameCaseAreListedAsDuplicates() throws Exception {
+        Path docs = E2eFiles.copyDocs(tmp.resolve("docs"));
+        Files.copy(resource("dup/T05.txt"), docs.resolve("T05.txt"));
+
+        Path out = replay(resource("catalog.json"), docs, "out");
+
+        JsonNode groups = read(out.resolve("duplicates.json")).get("groups");
+        assertThat(groups).hasSize(1);
+        assertThat(groups.get(0).get("document_ids").toString()).isEqualTo("[\"T01\",\"T05\"]");
+        assertThat(groups.get(0).get("confidence").asText()).isEqualTo("high");
+        assertThat(groups.get(0).get("reason").asText()).contains("follow-up");
+        assertThat(stdout.toString(StandardCharsets.UTF_8)).contains("duplicates: T01+T05");
+    }
+
+    @Test
+    void duplicatesOnlyLeavesTheDocumentOutputsAlone() throws Exception {
+        Path docs = E2eFiles.copyDocs(tmp.resolve("docs"));
+        Files.copy(resource("dup/T05.txt"), docs.resolve("T05.txt"));
+        Path out = replay(resource("catalog.json"), docs, "out");
+        Files.delete(out.resolve("duplicates.json"));
+        long before = Files.getLastModifiedTime(out.resolve("T01.json")).toMillis();
+
+        int code = PipelineCommand.run(new String[] {"--mode", "replay", "--duplicates-only", "--docs", docs.toString(),
+                "--catalog", resource("catalog.json").toString(), "--out", out.toString(), "--fixtures",
+                resource("fixtures").toString()}, new PrintStream(stdout, true, StandardCharsets.UTF_8), System.err);
+
+        assertThat(code).isZero();
+        assertThat(read(out.resolve("duplicates.json")).get("groups")).hasSize(1);
+        assertThat(Files.getLastModifiedTime(out.resolve("T01.json")).toMillis()).isEqualTo(before);
     }
 
     @Test
@@ -139,6 +175,6 @@ class PipelineReplayE2ETest {
                 new PrintStream(stdout, true, StandardCharsets.UTF_8), System.err);
 
         assertThat(code).isZero();
-        assertThat(E2eFiles.fileNames(out)).containsExactly("T02.json");
+        assertThat(E2eFiles.fileNames(out)).containsExactly("T02.json", "duplicates.json");
     }
 }

@@ -74,7 +74,7 @@ public final class PromptBuilder {
         return promptVersion;
     }
 
-    private static void checkNonce(String nonce, String content) {
+    static void checkNonce(String nonce, String content) {
         if (nonce == null || !NONCE.matcher(nonce).matches()) {
             throw new IllegalArgumentException("nonce must be at least 8 ASCII letters or digits");
         }
@@ -83,7 +83,7 @@ public final class PromptBuilder {
         }
     }
 
-    private static String fence(String tag, String nonce, String content) {
+    static String fence(String tag, String nonce, String content) {
         String body = content.endsWith("\n") ? content : content + "\n";
         return "<" + tag + "_" + nonce + ">\n" + body + "</" + tag + "_" + nonce + ">\n";
     }
