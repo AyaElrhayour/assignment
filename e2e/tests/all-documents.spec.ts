@@ -1,5 +1,5 @@
 import { ReviewApp } from "../pages/ReviewApp.js";
-import { loadCatalog, loadOutput, loadText, markedSegments, outputIds, panelLabels, riskOf, STATUS_TEXT } from "../support/oracle.js";
+import { type CaseOutput, loadCatalog, loadOutput, loadText, markedSegments, outputIds, panelLabels, riskOf, STATUS_TEXT } from "../support/oracle.js";
 import { expect, test } from "../support/test.js";
 
 const catalog = loadCatalog();
@@ -37,3 +37,18 @@ for (const id of outputIds()) {
     }
   });
 }
+
+test("marked segments merge pieces covered by the same fields, as the page does", () => {
+  const quote = (start: number, end: number) => ({ quote: "", start, end });
+  const c: CaseOutput = {
+    case_index: 0,
+    label: "synthetic",
+    fields: {
+      one: { status: "extracted", provenance: [quote(0, 2), quote(2, 4)] },
+      two: { status: "extracted", provenance: [quote(6, 8)] },
+      three: { status: "extracted", provenance: [quote(6, 8)] },
+      four: { status: "extracted", provenance: [quote(8, 9)] },
+    },
+  };
+  expect(markedSegments("abcdefghij", c)).toEqual(["abcd", "gh", "i"]);
+});

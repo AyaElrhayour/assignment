@@ -176,8 +176,11 @@ export function duplicateGroups(outDir: string = OUT_DIR): DuplicateGroupOutput[
 export type Comparison = "Match" | "Differs" | "Not in both";
 
 function normalise(value: unknown): unknown {
-  if (typeof value === "string") return value.toLowerCase();
-  if (Array.isArray(value)) return value.map(normalise).sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
+  if (typeof value === "string") return value.trim().toLowerCase();
+  if (Array.isArray(value)) {
+    const members = new Set(value.map((v) => JSON.stringify(normalise(v))));
+    return [...members].sort();
+  }
   return value;
 }
 
@@ -207,24 +210,21 @@ export function bestCasePair(
 
 export function markedSegments(text: string, c: CaseOutput): string[] {
   const chars = Array.from(text);
-  const spans = Object.values(c.fields).flatMap((r) =>
-    (r.provenance ?? []).map((p) => ({ start: p.start, end: p.end })).filter((s) => s.end > s.start),
+  const spans = Object.entries(c.fields).flatMap(([fieldId, r]) =>
+    (r.provenance ?? []).map((p) => ({ fieldId, start: p.start, end: p.end })).filter((s) => s.end > s.start),
   );
   const cuts = [...new Set([0, chars.length, ...spans.flatMap((s) => [s.start, s.end])])]
     .filter((n) => n >= 0 && n <= chars.length)
     .sort((x, y) => x - y);
-  const pieces: { text: string; covering: string }[] = [];
+  const pieces: { text: string; keys: string }[] = [];
   for (let i = 0; i + 1 < cuts.length; i++) {
     const from = cuts[i]!;
     const to = cuts[i + 1]!;
-    const covering = spans
-      .map((s, index) => (s.start <= from && to <= s.end ? index : -1))
-      .filter((index) => index >= 0)
-      .join(",");
+    const keys = [...new Set(spans.filter((s) => s.start <= from && to <= s.end).map((s) => s.fieldId))].join("\u0000");
     const piece = chars.slice(from, to).join("");
     const last = pieces[pieces.length - 1];
-    if (last && last.covering === covering) last.text += piece;
-    else pieces.push({ text: piece, covering });
+    if (last && last.keys === keys) last.text += piece;
+    else pieces.push({ text: piece, keys });
   }
-  return pieces.filter((p) => p.covering !== "").map((p) => p.text);
+  return pieces.filter((p) => p.keys !== "").map((p) => p.text);
 }

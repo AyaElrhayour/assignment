@@ -22,6 +22,7 @@ test("a slow document list shows the loading state", async ({ page }) => {
 
 test("a failing API shows an error with a working retry", async ({ page }) => {
   const app = new ReviewApp(page);
+  // StrictMode runs the load effect twice in dev, so failing only the first request would be discarded.
   let failing = true;
   await page.route("**/api/documents", async (route) => {
     if (!failing) return route.continue();

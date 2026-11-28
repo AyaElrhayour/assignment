@@ -6,14 +6,16 @@ import { expect, test } from "../support/test.js";
 const catalog = loadCatalog();
 
 function firstGroup() {
-  const group = duplicateGroups().find((g) => g.document_ids.length >= 2);
-  if (!group) throw new Error("out/duplicates.json holds no group of two documents");
+  const group = duplicateGroups()[0];
+  if (!group) throw new Error("out/duplicates.json holds no group");
+  expect(group.document_ids, "each group names exactly two documents").toHaveLength(2);
   return group;
 }
 
 test("possible duplicates are listed with their confidence", async ({ page }) => {
   const app = new ReviewApp(page);
-  const groups = duplicateGroups().filter((g) => g.document_ids.length >= 2);
+  const groups = duplicateGroups();
+  for (const g of groups) expect(g.document_ids, "each group names exactly two documents").toHaveLength(2);
   await app.goto();
 
   const nav = page.getByRole("navigation", { name: "Possible duplicates" });
