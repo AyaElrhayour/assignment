@@ -54,8 +54,10 @@ Settings live in `backend/src/main/resources/application.yml`. Environment varia
 `CASEINTAKE_LLM_PROVIDER=anthropic CASEINTAKE_LLM_MODEL=claude-sonnet-5-5 CASEINTAKE_LLM_BASE_URL=https://api.anthropic.com
 CASEINTAKE_LLM_REQUESTS_PER_MINUTE=20`. The Gemini default of 5 requests per minute suits the free tier.
 
-The committed `fixtures/` record which provider and model produced each output (`provider_model`); replay uses the
-recordings, so it needs neither provider.
+The committed `out/` and `fixtures/` were produced with Anthropic `claude-sonnet-5-5`; Gemini is configured for new
+live runs. Each fixture records the provider and model that produced it (`provider_model`), and replay uses the
+recordings, so it needs neither provider. The Gemini free tier allows 20 generate requests per day for
+`gemini-3.6-flash`; a document costs two (extract and verify), so a full run of all twelve does not fit in one day.
 
 ## Tests
 

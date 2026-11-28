@@ -283,14 +283,20 @@ recorded value against whatever catalog it is given.
   with no reason and no no-event flag, fails the call, which is then retried once. If the retry fails too, the
   document is flagged `extraction_failed` with no cases rather than written up as a confident "no case" (this was
   the D08 round 1 bug).
-- **HTTP client instead of the SDK.** The Anthropic API is called with Spring `RestClient` behind `LlmProvider`.
-  That gives exact control of the recorded request body and makes the adapter testable with a mock server.
-  Switching provider is configuration plus one adapter class.
-- **No forced tool choice and no temperature.** The model used (`claude-sonnet-5-5`) rejects a forced
-  `tool_choice` and a non-default temperature, so the request uses `tool_choice: auto` with one tool, and the
-  prompt says to answer only through it. A reply without the tool call is a failure and is retried.
-- **Rate limits.** A client-side token bucket (20 requests per minute by default), exponential backoff with jitter
-  on 429, 529, 5xx and timeouts, `retry-after` respected, five attempts.
+- **HTTP clients instead of SDKs.** Both providers are called with Spring `RestClient` behind `LlmProvider`. That
+  gives exact control of the recorded request body and makes each adapter testable with a mock server. Switching
+  provider is configuration only (`caseintake.llm.provider`); each provider is one adapter class.
+- **Provider-specific requests.**
+  - `claude-sonnet-5-5` rejects a forced `tool_choice` and a non-default temperature, so its request uses
+    `tool_choice: auto` with one tool, and the prompt says to answer only through it.
+  - Gemini gets a forced call of the one function (mode `ANY`), and its tool schema converted to the documented
+    OpenAPI subset (`nullable` instead of a type list, no `additionalProperties`). No temperature, which newer
+    Gemini models ignore.
+  - With either, a reply without the tool call is a failure and is retried.
+- **Rate limits.** A client-side token bucket per provider (5 requests per minute by default, set for the Gemini free
+  tier; 20 for Anthropic), exponential backoff with jitter on 429, 5xx and timeouts, five attempts. The wait a
+  provider asks for (`retry-after`, or Gemini's `retryDelay`) is honoured up to two minutes; a longer one means a
+  spent quota, so the call fails at once with the reason instead of sleeping for hours.
 - **The catalog drives everything.** Tool schemas, the field guide in the prompts, parsing, validation, the API and
   every label, section and control in the UI come from the catalog. No field id, section id or option code appears
   in `backend/src/main` or `frontend/src`; tests use made-up catalogs.
@@ -306,6 +312,28 @@ audited document by document against the source text, including the four without
 | 2 | `9596a4e` | 64/64, 0 wrong | D08 correct. Audit found the D04 newborn given the mother's dose and route. Added "never use another person's value", and caps for ambiguous numeric dates, reaction lists drawn from several places and deduced seriousness. |
 | 3 | `72537f0` | 64/64, 0 wrong, 62/62 grounded | D04 newborn dose and route `unknown` again; confidences capped as intended. No general fix left; stopped. |
 
+## Provider: Claude, then Gemini
+
+All committed outputs and recordings were produced with Anthropic `claude-sonnet-5-5` (rounds 1–3 and the stretch
+documents). When the Anthropic credits ran out, I added a Gemini adapter and made it the configured provider
+(`gemini-3.6-flash`), so the next live run uses Gemini.
+
+A full Gemini run also scored 64/64 on the four answered documents with nothing wrong. On the other documents it was
+slightly less careful than the audited Claude round 3:
+- D07: initials taken from the email address, where the document gives only a first name.
+- D04: the SIADH mechanism listed as a reaction.
+- D08: a longer reaction list at medium instead of low.
+
+It also could not finish. The Gemini free tier allows 20 generate requests per day for this model, and a full run is
+24, so S02's verification hit the daily quota. I kept the complete, audited Claude set.
+
+Two consequences:
+- **Replay needs no provider.** It works from the recordings, whichever provider made them.
+- **S03 says `gemini/gemini-3.6-flash`.** S03 is never sent to a model, so its `model` field shows the configured
+  provider. Every recorded document keeps the model that actually produced it, including a recorded failure.
+
+A new document in a live session costs two of the 20 daily requests.
+
 ## AI tools
 
 - **Claude Code** (Claude Opus 5.5) wrote the code, test first, from a design spec and a task plan
@@ -317,7 +345,8 @@ audited document by document against the source text, including the four without
   - `ui-rubric-reviewer` reviewed the UI against the brief.
   - `submission-gate` and the `verify-submission` skill ran the final checks.
 - **The `score` skill** ran the checker and the replay comparison after every change.
-- **The pipeline model** is Anthropic `claude-sonnet-5-5`.
+- **The pipeline model** that produced the committed `out/` and `fixtures/` is Anthropic `claude-sonnet-5-5`
+  (see "Provider: Claude, then Gemini" below).
 - **The UI design** came from the prompt below, given to Claude. Its output (tokens, three-column layout, the risk
   badges with shape cues, highlight colours) was implemented and then checked in headless Chrome, light and dark,
   wide and narrow. Two fixes came from those screenshots. Date inputs also show the ISO date, because the browser
