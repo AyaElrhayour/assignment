@@ -1,9 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api as defaultApi, type Api } from "./api/client";
-import type { Catalog, DocumentDetail, DocumentSummary, JsonValue, ReviewAction } from "./api/types";
+import type {
+  Catalog,
+  DocumentDetail,
+  DocumentSummary,
+  DuplicateGroup,
+  JsonValue,
+  ReviewAction,
+} from "./api/types";
 import { CaseTabs } from "./components/CaseTabs";
+import { CompareView } from "./components/CompareView";
 import { DocumentList } from "./components/DocumentList";
 import { DocumentText } from "./components/DocumentText";
+import { DuplicateList } from "./components/DuplicateList";
 import { FieldPanel } from "./components/FieldPanel";
 import { RiskSummary } from "./components/RiskSummary";
 import { Shortcuts } from "./components/Shortcuts";
@@ -36,7 +45,11 @@ function isNarrow(): boolean {
 }
 
 export function App({ api = defaultApi }: { api?: Api }) {
-  const [base, setBase] = useState<Load<{ catalog: Catalog; documents: DocumentSummary[] }>>({ state: "loading" });
+  const [base, setBase] = useState<
+    Load<{ catalog: Catalog; documents: DocumentSummary[]; duplicates: DuplicateGroup[] }>
+  >({ state: "loading" });
+  const [comparison, setComparison] = useState<Load<[DocumentDetail, DocumentDetail]> | null>(null);
+  const [compareAttempt, setCompareAttempt] = useState(0);
   const [baseAttempt, setBaseAttempt] = useState(0);
   const [detail, setDetail] = useState<Load<DocumentDetail> | null>(null);
   const [detailAttempt, setDetailAttempt] = useState(0);
@@ -48,8 +61,11 @@ export function App({ api = defaultApi }: { api?: Api }) {
   useEffect(() => {
     let current = true;
     setBase({ state: "loading" });
-    Promise.all([api.catalog(), api.documents()])
-      .then(([catalog, documents]) => current && setBase({ state: "ready", data: { catalog, documents } }))
+    Promise.all([api.catalog(), api.documents(), api.duplicates().catch(() => ({ groups: [] }))])
+      .then(
+        ([catalog, documents, duplicates]) =>
+          current && setBase({ state: "ready", data: { catalog, documents, duplicates: duplicates.groups } }),
+      )
       .catch((e: unknown) => current && setBase({ state: "error", message: message(e) }));
     return () => {
       current = false;
@@ -87,6 +103,22 @@ export function App({ api = defaultApi }: { api?: Api }) {
 
   useEffect(() => setFilter(null), [selection.docId, selection.caseIndex]);
 
+  const comparePair = selection.compare;
+  useEffect(() => {
+    if (!comparePair) {
+      setComparison(null);
+      return;
+    }
+    let current = true;
+    setComparison({ state: "loading" });
+    Promise.all([api.document(comparePair[0]), api.document(comparePair[1])])
+      .then((data) => current && setComparison({ state: "ready", data }))
+      .catch((e: unknown) => current && setComparison({ state: "error", message: message(e) }));
+    return () => {
+      current = false;
+    };
+  }, [api, comparePair?.[0], comparePair?.[1], compareAttempt]);
+
   const doc = detail?.state === "ready" ? detail.data : null;
   const caseOutput =
     doc?.extraction.cases.find((c) => c.case_index === selection.caseIndex) ?? doc?.extraction.cases[0];
@@ -102,7 +134,11 @@ export function App({ api = defaultApi }: { api?: Api }) {
   );
 
   const selectDocument = useCallback((docId: string) => {
-    setSelection({ docId, caseIndex: 0, fieldId: null });
+    setSelection({ docId, caseIndex: 0, fieldId: null, compare: null });
+    setPane("text");
+  }, []);
+  const selectComparison = useCallback((pair: [string, string]) => {
+    setSelection({ docId: null, caseIndex: 0, fieldId: null, compare: pair });
     setPane("text");
   }, []);
   const selectCase = useCallback(
@@ -198,11 +234,11 @@ export function App({ api = defaultApi }: { api?: Api }) {
       </main>
     );
   }
-  const { catalog, documents } = base.data;
+  const { catalog, documents, duplicates } = base.data;
   const fieldIds = catalog.fields.map((f) => f.id);
 
   return (
-    <div className="app" data-pane={pane}>
+    <div className="app" data-pane={pane} data-mode={selection.compare ? "compare" : "review"}>
       {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
       <div className="pane-switch">
         {PANES.map((p) => (
@@ -221,7 +257,31 @@ export function App({ api = defaultApi }: { api?: Api }) {
         ) : (
           <DocumentList documents={documents} selectedId={selection.docId} onSelect={selectDocument} />
         )}
+        <DuplicateList groups={duplicates} selected={selection.compare} onSelect={selectComparison} />
       </aside>
+      {selection.compare ? (
+        <main className="pane pane-compare">
+          {comparison?.state === "loading" && <Loading label="Loading the two documents" />}
+          {comparison?.state === "error" && (
+            <ErrorState
+              title="Could not load the documents to compare"
+              message={comparison.message}
+              onRetry={() => setCompareAttempt((n) => n + 1)}
+            />
+          )}
+          {comparison?.state === "ready" && (
+            <CompareView
+              catalog={catalog}
+              a={comparison.data[0]}
+              b={comparison.data[1]}
+              group={duplicates.find(
+                (g) => g.document_ids[0] === selection.compare![0] && g.document_ids[1] === selection.compare![1],
+              )}
+            />
+          )}
+        </main>
+      ) : (
+        <>
       <main className="pane pane-text">
         {!detail && <p className="placeholder">Choose a document to review.</p>}
         {detail?.state === "loading" && <Loading label="Loading document" />}
@@ -280,6 +340,8 @@ export function App({ api = defaultApi }: { api?: Api }) {
           </>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

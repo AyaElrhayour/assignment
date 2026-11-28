@@ -101,3 +101,13 @@ export interface DocumentDetail {
   extraction: Extraction;
   review: Review;
 }
+
+export interface DuplicateGroup {
+  document_ids: string[];
+  confidence?: Confidence;
+  reason?: string;
+}
+
+export interface Duplicates {
+  groups: DuplicateGroup[];
+}

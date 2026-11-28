@@ -1,4 +1,11 @@
-import type { Catalog, DocumentDetail, DocumentSummary, ReviewEntry, ReviewRequest } from "./types";
+import type {
+  Catalog,
+  DocumentDetail,
+  DocumentSummary,
+  Duplicates,
+  ReviewEntry,
+  ReviewRequest,
+} from "./types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -15,6 +22,7 @@ export interface Api {
   documents(): Promise<DocumentSummary[]>;
   document(id: string): Promise<DocumentDetail>;
   review(docId: string, caseIndex: number, fieldId: string, request: ReviewRequest): Promise<ReviewEntry | null>;
+  duplicates(): Promise<Duplicates>;
 }
 
 export function createApi(fetchImpl: typeof fetch = (...args) => fetch(...args)): Api {
@@ -37,6 +45,7 @@ export function createApi(fetchImpl: typeof fetch = (...args) => fetch(...args))
   return {
     catalog: () => call<Catalog>("/api/catalog"),
     documents: () => call<DocumentSummary[]>("/api/documents"),
+    duplicates: () => call<Duplicates>("/api/duplicates"),
     document: (id) => call<DocumentDetail>(`/api/documents/${encodeURIComponent(id)}`),
     review: (docId, caseIndex, fieldId, request) =>
       call<ReviewEntry | null>(

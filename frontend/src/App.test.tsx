@@ -216,6 +216,20 @@ describe("App", () => {
     expect(within(panel).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["no adverse event"]);
   });
 
+  it("lists possible duplicates and opens them side by side", async () => {
+    const api = fakeApi({
+      duplicates: async () => ({ groups: [{ document_ids: ["T1", "T2"], confidence: "low", reason: "Unconfirmed." }] }),
+    });
+    render(<App api={api} />);
+    const dupes = await screen.findByRole("navigation", { name: "Possible duplicates" });
+
+    await userEvent.click(within(dupes).getByRole("link", { name: /T1.*T2/ }));
+
+    expect(window.location.hash).toBe("#/compare/T1/T2");
+    expect(await screen.findByText("Unconfirmed.")).toBeInTheDocument();
+    expect(screen.getAllByTestId("document-text")).toHaveLength(2);
+  });
+
   describe("keyboard and quote selection", () => {
     const selectedRow = () =>
       screen.getAllByTestId("field-row").find((r) => r.hasAttribute("data-selected"))?.dataset.field;

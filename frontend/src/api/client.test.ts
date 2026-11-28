@@ -18,6 +18,13 @@ describe("api client", () => {
     expect(f.calls).toEqual(["/api/catalog"]);
   });
 
+  it("gets the duplicate groups", async () => {
+    const f = fakeFetch(200, { groups: [{ document_ids: ["S01", "S02"], confidence: "high", reason: "r" }] });
+    const d = await createApi(f.impl).duplicates();
+    expect(d.groups[0]?.document_ids).toEqual(["S01", "S02"]);
+    expect(f.calls).toEqual(["/api/duplicates"]);
+  });
+
   it("lists documents", async () => {
     const f = fakeFetch(200, [{ id: "D1", title: "T", caseCount: 1, flags: [] }]);
     const docs = await createApi(f.impl).documents();

@@ -109,6 +109,7 @@ export function fakeApi(overrides: Partial<Api> = {}): Api {
         extraction: { document_id: id, catalog_version: "t-1", model: "anthropic/m", flags: ["no_adverse_event"], cases: [] },
       };
     },
+    duplicates: async () => ({ groups: [] }),
     review: async (_id, _caseIndex, _fieldId, request) => {
       const { action, value } = request;
       return action === "clear" ? null : { action, ...(value === undefined ? {} : { value }), at: "2026-11-28T09:00:00Z" };

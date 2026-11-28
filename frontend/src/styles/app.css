@@ -877,3 +877,126 @@ kbd {
 .shortcuts .button {
   justify-self: end;
 }
+
+.dup-list {
+  margin-top: var(--space-5);
+}
+
+.dup-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.app[data-mode="compare"] .pane-compare {
+  grid-column: 2 / 4;
+}
+
+.compare {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.compare-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.compare-header h2 {
+  font-size: var(--text-xl);
+}
+
+.compare-reason,
+.compare-summary {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.compare-summary {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-texts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.compare-text h3 {
+  font-size: var(--text-md);
+  margin-bottom: var(--space-2);
+}
+
+.compare-text .doc-text {
+  max-width: none;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: var(--space-4);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.compare-table th,
+.compare-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare-table thead th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.compare-result {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+tr[data-compare="match"] .compare-result {
+  color: var(--risk-high);
+}
+tr[data-compare="match"] .compare-result::before {
+  content: "= ";
+}
+
+tr[data-compare="differ"] {
+  background: var(--risk-low-bg);
+}
+tr[data-compare="differ"] .compare-result {
+  color: var(--risk-low);
+}
+tr[data-compare="differ"] .compare-result::before {
+  content: "≠ ";
+}
+
+tr[data-compare="missing"] .compare-result {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+@media (max-width: 899px) {
+  .app[data-mode="compare"] .pane-compare {
+    display: block;
+    grid-column: auto;
+  }
+
+  .compare-texts {
+    grid-template-columns: 1fr;
+  }
+}
