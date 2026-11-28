@@ -36,4 +36,29 @@ export class FieldPanel {
   async isSelected(label: string): Promise<boolean> {
     return (await this.row(label).locator(".field-head").getAttribute("aria-pressed")) === "true";
   }
+
+  async accept(label: string): Promise<void> {
+    await this.row(label).getByRole("button", { name: "Accept" }).click();
+  }
+
+  async reject(label: string): Promise<void> {
+    await this.row(label).getByRole("button", { name: "Reject" }).click();
+  }
+
+  async undo(label: string): Promise<void> {
+    await this.row(label).getByRole("button", { name: "Undo" }).click();
+  }
+
+  decision(label: string): Locator {
+    return this.row(label).locator(".decision");
+  }
+
+  async edit(label: string): Promise<Locator> {
+    await this.row(label).getByRole("button", { name: "Edit", exact: true }).click();
+    return this.row(label).locator("form.field-editor");
+  }
+
+  editorError(label: string): Locator {
+    return this.row(label).getByRole("alert");
+  }
 }
