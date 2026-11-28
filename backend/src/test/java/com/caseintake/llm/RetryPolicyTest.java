@@ -54,6 +54,37 @@ class RetryPolicyTest {
     }
 
     @Test
+    void retryAfterBeyondTheLimitFailsFastInsteadOfWaiting() {
+        RetryPolicy bounded = new RetryPolicy(4, Duration.ofSeconds(1), Duration.ofSeconds(8), Duration.ofMinutes(2),
+                sleeper, new Random(7));
+        AtomicInteger calls = new AtomicInteger();
+
+        assertThatThrownBy(() -> bounded.run(() -> {
+            calls.incrementAndGet();
+            throw new RetryableException("HTTP 429: quota", Duration.ofHours(3));
+        })).isInstanceOf(LlmException.class).hasMessageContaining("asked to wait 10800s")
+                .hasMessageContaining("HTTP 429: quota");
+        assertThat(calls).hasValue(1);
+        assertThat(sleeper.sleeps).isEmpty();
+    }
+
+    @Test
+    void retryAfterWithinTheLimitIsHonoured() {
+        RetryPolicy bounded = new RetryPolicy(4, Duration.ofSeconds(1), Duration.ofSeconds(8), Duration.ofMinutes(2),
+                sleeper, new Random(7));
+        AtomicInteger calls = new AtomicInteger();
+
+        bounded.run(() -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new RetryableException("HTTP 429", Duration.ofSeconds(90));
+            }
+            return "ok";
+        });
+
+        assertThat(sleeper.sleeps).containsExactly(Duration.ofSeconds(90));
+    }
+
+    @Test
     void backoffIsCapped() {
         RetryPolicy many = new RetryPolicy(8, Duration.ofSeconds(1), Duration.ofSeconds(4), sleeper, new Random(1));
 
