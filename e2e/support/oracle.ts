@@ -165,3 +165,66 @@ export function extractedExample(type: string, catalog: Catalog = loadCatalog())
   }
   return null;
 }
+
+export type DuplicateGroupOutput = { document_ids: string[]; confidence?: string; reason?: string };
+
+export function duplicateGroups(outDir: string = OUT_DIR): DuplicateGroupOutput[] {
+  const file = JSON.parse(readFileSync(join(outDir, "duplicates.json"), "utf8")) as { groups: DuplicateGroupOutput[] };
+  return file.groups;
+}
+
+export type Comparison = "Match" | "Differs" | "Not in both";
+
+function normalise(value: unknown): unknown {
+  if (typeof value === "string") return value.toLowerCase();
+  if (Array.isArray(value)) return value.map(normalise).sort((x, y) => JSON.stringify(x).localeCompare(JSON.stringify(y)));
+  return value;
+}
+
+export function compareResult(a?: FieldResult, b?: FieldResult): Comparison {
+  if (a?.status !== "extracted" || b?.status !== "extracted") return "Not in both";
+  return JSON.stringify(normalise(a.value)) === JSON.stringify(normalise(b.value)) ? "Match" : "Differs";
+}
+
+export function bestCasePair(
+  catalog: Catalog,
+  a: DocumentOutput,
+  b: DocumentOutput,
+): { a?: CaseOutput; b?: CaseOutput } {
+  let best = { a: a.cases[0], b: b.cases[0] };
+  let most = -1;
+  for (const ca of a.cases) {
+    for (const cb of b.cases) {
+      const matches = catalog.fields.filter((f) => compareResult(ca.fields[f.id], cb.fields[f.id]) === "Match").length;
+      if (matches > most) {
+        most = matches;
+        best = { a: ca, b: cb };
+      }
+    }
+  }
+  return best;
+}
+
+export function markedSegments(text: string, c: CaseOutput): string[] {
+  const chars = Array.from(text);
+  const spans = Object.values(c.fields).flatMap((r) =>
+    (r.provenance ?? []).map((p) => ({ start: p.start, end: p.end })).filter((s) => s.end > s.start),
+  );
+  const cuts = [...new Set([0, chars.length, ...spans.flatMap((s) => [s.start, s.end])])]
+    .filter((n) => n >= 0 && n <= chars.length)
+    .sort((x, y) => x - y);
+  const pieces: { text: string; covering: string }[] = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const from = cuts[i]!;
+    const to = cuts[i + 1]!;
+    const covering = spans
+      .map((s, index) => (s.start <= from && to <= s.end ? index : -1))
+      .filter((index) => index >= 0)
+      .join(",");
+    const piece = chars.slice(from, to).join("");
+    const last = pieces[pieces.length - 1];
+    if (last && last.covering === covering) last.text += piece;
+    else pieces.push({ text: piece, covering });
+  }
+  return pieces.filter((p) => p.covering !== "").map((p) => p.text);
+}
