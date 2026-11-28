@@ -139,3 +139,21 @@ export function overlappingPair():
   }
   return undefined;
 }
+
+export type ExtractedExample = { docId: string; caseIndex: number; field: FieldDef; value: unknown };
+
+export function extractedExample(type: string, catalog: Catalog = loadCatalog()): ExtractedExample | null {
+  const fields = catalog.fields.filter((f) => f.type === type);
+  for (const docId of outputIds()) {
+    for (const output of loadOutput(docId).cases) {
+      for (const field of fields) {
+        const result = output.fields[field.id];
+        const empty = Array.isArray(result?.value) && type === "string_list" && result.value.length === 0;
+        if (result?.status === "extracted" && result.value !== undefined && !empty) {
+          return { docId, caseIndex: output.case_index, field, value: result.value };
+        }
+      }
+    }
+  }
+  return null;
+}
