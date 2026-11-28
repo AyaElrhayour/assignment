@@ -225,9 +225,8 @@ scores as wrong. With the committed catalog it never triggers.
   it. Read-only inputs are out of the tab order. Case tabs work with the arrow keys and count risky fields the same
   way as the filter bar. A single case shows its label.
 
-Not done from that review: keyboard shortcuts for next and previous field, clicking a highlight to select its
-field (both are the keyboard stretch item), per-document risk counts in the list, and marking the suspect passage
-itself in the text.
+Not done from that review: per-document risk counts in the list, and marking the suspect passage itself in the
+text. (Its keyboard and click-to-select points are covered by the stretch item below.)
 
 ## Review actions (stretch)
 
@@ -242,6 +241,18 @@ Each field row has Accept, Reject and Edit, plus Undo once decided. They call
   underneath ("Model: …", or "conflicting values").
 - **Accepted and rejected fields** are marked with a tick or a cross, and a rejected value is struck through.
 - **Progress.** The document list shows a bar per document: reviewed catalog fields out of fields × cases.
+
+## Click-to-select and keyboard (stretch)
+
+- **Click a quote.** Clicking a highlighted quote selects its field. Where one quote supports several fields (a dose
+  and its unit), clicking again selects each in turn.
+- **Move.** `j` and `k` move to the next and previous field, in the order the panel shows them, so with a risk
+  filter on they visit only the risky fields.
+- **Decide.** `a` and `r` accept or reject the selected field and move on, so a case can be reviewed without the
+  mouse.
+- **Help.** `?` lists the shortcuts and `Esc` closes the list.
+- **Typing.** Keys are ignored while typing in an editor.
+- **Checked in a real browser**, driven over the Chrome DevTools protocol, as well as in the tests.
 
 ## How it works
 
@@ -408,8 +419,8 @@ highlighted text.
 
 ## What is missing
 
-- **Stretch items not done:** click-to-select with keyboard navigation, and duplicate detection (S01 and S02 are
-  the pair; see above). The stretch documents and review actions are done.
+- **Stretch item not done:** duplicate detection (S01 and S02 are the pair; see above). The stretch documents,
+  review actions, and click-to-select with keyboard navigation are done.
 - **The UI is read-only.** Controls are typed so editing can be added without a redesign, but nothing is saved.
 - **No screen recording.**
 - **The build needs a full JDK.** On a machine whose default `java` is a runtime without `javac`, set `JAVA_HOME`

@@ -359,7 +359,7 @@ Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out
 
 ### Task 20 (stretch): Click-to-select and keyboard
 
-- [ ] Clicking a `mark` selects its field (and case); keys `j`/`k` next/previous field (in risk-filter order when filtered), `a` accept, `r` reject, `?` shows shortcuts; ignored while typing in an input. Tests with user-event. Commit and push.
+- [x] Clicking a `mark` selects its field (and case); keys `j`/`k` next/previous field (in risk-filter order when filtered), `a` accept, `r` reject, `?` shows shortcuts; ignored while typing in an input. Tests with user-event. Commit and push.
 
 ### Task 21 (stretch): Duplicates
 
