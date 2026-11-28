@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { DocumentText } from "./DocumentText";
 
 const text = "😀 Report. Ann, aged 54.\n<b>not bold</b>\n";
@@ -51,5 +52,22 @@ describe("DocumentText", () => {
     const { rerender } = render(<DocumentText text={text} spans={spans} activeKey="f_name" revealKey="fields" />);
     rerender(<DocumentText text={text} spans={spans} activeKey="f_name" revealKey="text" />);
     expect(scroll).toHaveBeenCalledTimes(2);
+  });
+
+  it("selects a field when its highlighted quote is clicked, cycling through fields that share it", async () => {
+    const onSelectKey = vi.fn();
+    const spans = [
+      { start: 10, end: 13, key: "f_name" },
+      { start: 10, end: 13, key: "f_kind" },
+    ];
+    const { container, rerender } = render(
+      <DocumentText text={text} spans={spans} activeKey={null} onSelectKey={onSelectKey} />,
+    );
+    await userEvent.click(container.querySelector("mark")!);
+    expect(onSelectKey).toHaveBeenLastCalledWith("f_name");
+
+    rerender(<DocumentText text={text} spans={spans} activeKey="f_name" onSelectKey={onSelectKey} />);
+    await userEvent.click(container.querySelector("mark")!);
+    expect(onSelectKey).toHaveBeenLastCalledWith("f_kind");
   });
 });

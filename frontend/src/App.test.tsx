@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { ApiError } from "./api/client";
@@ -214,5 +214,85 @@ describe("App", () => {
     expect(await screen.findByText("Nobody took the product.")).toBeInTheDocument();
     const panel = screen.getByRole("heading", { name: "No reportable case" }).parentElement!;
     expect(within(panel).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["no adverse event"]);
+  });
+
+  describe("keyboard and quote selection", () => {
+    const selectedRow = () =>
+      screen.getAllByTestId("field-row").find((r) => r.hasAttribute("data-selected"))?.dataset.field;
+
+    it("selects a field by clicking its highlighted quote", async () => {
+      window.history.replaceState(null, "", "/#/T1/0");
+      render(<App api={fakeApi()} />);
+      await screen.findByTestId("document-text");
+      const mark = [...document.querySelectorAll("mark")].find((m) => m.textContent === "aged 54")!;
+
+      await userEvent.click(mark);
+
+      expect(selectedRow()).toBe("f_years");
+      expect(window.location.hash).toBe("#/T1/0/f_years");
+    });
+
+    it("moves through fields with j and k in display order", async () => {
+      window.history.replaceState(null, "", "/#/T1/0");
+      render(<App api={fakeApi()} />);
+      await screen.findByTestId("document-text");
+
+      await userEvent.keyboard("j");
+      expect(selectedRow()).toBe("f_name");
+      await userEvent.keyboard("jj");
+      expect(selectedRow()).toBe("f_kind");
+      await userEvent.keyboard("k");
+      expect(selectedRow()).toBe("f_years");
+    });
+
+    it("follows the risk filter when moving", async () => {
+      window.history.replaceState(null, "", "/#/T1/0");
+      render(<App api={fakeApi()} />);
+      await userEvent.click(await screen.findByRole("button", { name: "1 Conflict" }));
+
+      await userEvent.keyboard("j");
+      expect(selectedRow()).toBe("f_amount");
+      await userEvent.keyboard("j");
+      expect(selectedRow()).toBe("f_amount");
+    });
+
+    it("accepts and rejects the selected field, then moves on", async () => {
+      const review = vi.fn(async (_d: string, _c: number, _f: string, request: { action: string }) => ({
+        action: request.action,
+        at: "t",
+      }));
+      window.history.replaceState(null, "", "/#/T1/0/f_years");
+      render(<App api={fakeApi({ review: review as never })} />);
+      await screen.findByTestId("document-text");
+
+      await userEvent.keyboard("a");
+      expect(review).toHaveBeenLastCalledWith("T1", 0, "f_years", { action: "accept" });
+      await waitFor(() => expect(selectedRow()).toBe("f_kind"));
+      await userEvent.keyboard("r");
+      expect(review).toHaveBeenLastCalledWith("T1", 0, "f_kind", { action: "reject" });
+    });
+
+    it("ignores shortcuts while typing", async () => {
+      window.history.replaceState(null, "", "/#/T1/0/f_name");
+      render(<App api={fakeApi()} />);
+      const row = (await screen.findAllByTestId("field-row")).find((r) => r.dataset.field === "f_name")!;
+      await userEvent.click(within(row).getByRole("button", { name: "Edit" }));
+
+      await userEvent.type(within(row).getByRole("textbox", { name: "Name" }), "jk");
+
+      expect(selectedRow()).toBe("f_name");
+      expect(within(row).getByRole("textbox", { name: "Name" })).toHaveValue("Annjk");
+    });
+
+    it("shows and hides the shortcut list with ? and Escape", async () => {
+      window.history.replaceState(null, "", "/#/T1/0");
+      render(<App api={fakeApi()} />);
+      await screen.findByTestId("document-text");
+
+      await userEvent.keyboard("?");
+      expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveTextContent("Accept");
+      await userEvent.keyboard("{Escape}");
+      expect(screen.queryByRole("dialog", { name: "Keyboard shortcuts" })).toBeNull();
+    });
   });
 });

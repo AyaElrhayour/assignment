@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api as defaultApi, type Api } from "./api/client";
 import type { Catalog, DocumentDetail, DocumentSummary, JsonValue, ReviewAction } from "./api/types";
 import { CaseTabs } from "./components/CaseTabs";
@@ -6,7 +6,9 @@ import { DocumentList } from "./components/DocumentList";
 import { DocumentText } from "./components/DocumentText";
 import { FieldPanel } from "./components/FieldPanel";
 import { RiskSummary } from "./components/RiskSummary";
+import { Shortcuts } from "./components/Shortcuts";
 import { ErrorState, InjectionWarning, Loading, NoCases } from "./components/StateViews";
+import { visibleFieldIds } from "./lib/fieldOrder";
 import type { KeyedSpan } from "./lib/highlight";
 import { catalogRiskCounts, type Risk } from "./lib/risk";
 import { parseHash, toHash, type Selection } from "./lib/selection";
@@ -40,6 +42,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
   const [detailAttempt, setDetailAttempt] = useState(0);
   const [selection, setSelection] = useState<Selection>(() => parseHash(window.location.hash));
   const [filter, setFilter] = useState<Risk | null>(null);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [pane, setPane] = useState<Pane>(() => (parseHash(window.location.hash).docId ? "text" : "list"));
 
   useEffect(() => {
@@ -140,6 +143,46 @@ export function App({ api = defaultApi }: { api?: Api }) {
     }
   }, []);
 
+  const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
+  onKey.current = (e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) {
+      return;
+    }
+    if (e.key === "Escape") {
+      setShowShortcuts(false);
+      return;
+    }
+    if (e.key === "?") {
+      setShowShortcuts((v) => !v);
+      return;
+    }
+    if (base.state !== "ready" || !caseOutput) {
+      return;
+    }
+    const order = visibleFieldIds(base.data.catalog, caseOutput, filter);
+    const at = selection.fieldId === null ? -1 : order.indexOf(selection.fieldId);
+    const next = order[Math.min(at + 1, order.length - 1)];
+    if (e.key === "j" && next) {
+      selectField(next);
+    } else if (e.key === "k" && order.length > 0) {
+      selectField(order[at <= 0 ? (at === -1 ? order.length - 1 : 0) : at - 1]!);
+    } else if ((e.key === "a" || e.key === "r") && selection.fieldId) {
+      const fieldId = selection.fieldId;
+      reviewField(fieldId, e.key === "a" ? "accept" : "reject")
+        .then(() => next && next !== fieldId && selectField(next))
+        .catch(() => undefined);
+    } else {
+      return;
+    }
+    e.preventDefault();
+  };
+
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => onKey.current(e);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
   if (base.state !== "ready") {
     return (
       <main className="app app-message">
@@ -160,6 +203,7 @@ export function App({ api = defaultApi }: { api?: Api }) {
 
   return (
     <div className="app" data-pane={pane}>
+      {showShortcuts && <Shortcuts onClose={() => setShowShortcuts(false)} />}
       <div className="pane-switch">
         {PANES.map((p) => (
           <button key={p.id} type="button" aria-pressed={pane === p.id} onClick={() => setPane(p.id)}>
@@ -169,6 +213,9 @@ export function App({ api = defaultApi }: { api?: Api }) {
       </div>
       <aside className="pane pane-list">
         <h1 className="app-title">Case review</h1>
+        <p className="shortcut-hint">
+          Press <kbd>?</kbd> for keyboard shortcuts
+        </p>
         {documents.length === 0 ? (
           <p className="placeholder">No extracted documents yet. Run ./replay.sh to build them.</p>
         ) : (
@@ -192,7 +239,13 @@ export function App({ api = defaultApi }: { api?: Api }) {
               <span className="doc-id">{doc.id}</span>
             </header>
             <InjectionWarning flags={doc.extraction.flags} />
-            <DocumentText text={doc.text} spans={spans} activeKey={selection.fieldId} revealKey={pane} />
+            <DocumentText
+              text={doc.text}
+              spans={spans}
+              activeKey={selection.fieldId}
+              revealKey={pane}
+              onSelectKey={selectField}
+            />
           </>
         )}
       </main>
@@ -229,4 +282,8 @@ export function App({ api = defaultApi }: { api?: Api }) {
       </section>
     </div>
   );
+}
+
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']") !== null;
 }

@@ -809,3 +809,71 @@ input[type="date"].control {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+.cite {
+  cursor: pointer;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  font: 600 var(--text-xs) / 1.5 var(--font-mono);
+  text-align: center;
+}
+
+.shortcut-hint {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.shortcuts {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: grid;
+  gap: var(--space-3);
+  width: min(26rem, calc(100vw - 2rem));
+  padding: var(--space-5);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
+}
+
+.shortcuts h2 {
+  font-size: var(--text-lg);
+}
+
+.shortcuts dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.shortcut {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  align-items: center;
+}
+
+.shortcut dd {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.shortcuts-note {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.shortcuts .button {
+  justify-self: end;
+}
