@@ -192,8 +192,8 @@ all twelve output files.
     the stretch set.
 
 S01 and S02 describe the same case (same patient, drug, dates and place, reported first by the pharmacy and then by
-the hospital). Neither document says it repeats the other, so neither carries `possible_duplicate`. Listing them in
-`out/duplicates.json` is the duplicates stretch item, not done yet.
+the hospital). Neither document says it repeats the other, so neither carries `possible_duplicate`; they are listed
+in `out/duplicates.json` instead (see "Duplicates" below).
 
 ## Reviews before submission
 
@@ -253,6 +253,41 @@ Each field row has Accept, Reject and Edit, plus Undo once decided. They call
 - **Help.** `?` lists the shortcuts and `Esc` closes the list.
 - **Typing.** Keys are ignored while typing in an editor.
 - **Checked in a real browser**, driven over the Chrome DevTools protocol, as well as in the tests.
+
+## Duplicates (stretch)
+
+After the documents are processed, the pipeline compares every pair of cases from different documents (no field is
+named in code).
+- **Shared fields.** Each catalog field extracted in both cases is an agreement or a disagreement. Values compare
+  equal regardless of case, spacing, number format and list order.
+- **Rarity weighting.** Each value is weighted by how rare it is across all cases, like an IDF. Sharing "female",
+  "oral" or "recovered" is weak evidence; sharing initials "EW", age 81 or a start date of 2026-01-05 is strong.
+  This is what keeps "only share a drug or a reaction" apart.
+- **The score** is the agreeing weight over all weight. A pair is a candidate at 0.6 or more, with at least four
+  shared fields.
+
+On the committed outputs:
+
+| Pair | Score | Result |
+|---|---|---|
+| S01 ~ S02 | 0.71 | Candidate |
+| D01 ~ S04 (same drug and reaction, different patient) | 0.33 | Not a candidate |
+| Every other pair | below 0.2 | Not a candidate |
+
+Each candidate then goes to the model for a yes or no on "same case", with both documents and extractions fenced as
+untrusted data. The call is recorded under `fixtures/duplicates/`, so replay reproduces `out/duplicates.json`.
+- **"No"** is not listed.
+- **"Yes"** is listed with the model's confidence and reason.
+- **If the model cannot be reached**, a candidate is still listed, at low confidence, with a reason that says it was
+  not confirmed.
+
+That is the state of S01 + S02 today. Anthropic credits ran out and the Gemini free quota was spent, so nothing could
+confirm the pair. Recording the confirmation is one call: `./run-pipeline.sh --duplicates-only`.
+
+The UI lists possible duplicates under the documents. A pair opens side by side with:
+- both texts and the reason;
+- a table in catalog order marking each field Match, Differs or Not in both. For S01 and S02: 12 match, and only
+  the reaction wording, the reporter and the report date differ.
 
 ## How it works
 
@@ -419,8 +454,9 @@ highlighted text.
 
 ## What is missing
 
-- **Stretch item not done:** duplicate detection (S01 and S02 are the pair; see above). The stretch documents,
-  review actions, and click-to-select with keyboard navigation are done.
+- **The duplicate pair is not yet confirmed by a model.** `out/duplicates.json` lists S01 and S02 at low confidence
+  because no model was available to confirm it (see "Duplicates" above). One call records the confirmation. All
+  four stretch items are otherwise done.
 - **The UI is read-only.** Controls are typed so editing can be added without a redesign, but nothing is saved.
 - **No screen recording.**
 - **The build needs a full JDK.** On a machine whose default `java` is a runtime without `javac`, set `JAVA_HOME`

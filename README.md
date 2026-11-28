@@ -45,6 +45,10 @@ The key is read only from the environment (`run-pipeline.sh` loads `.env` if pre
 recorded under `fixtures/<doc>/<stage>.json` without headers or key, and `out/` is rewritten. Calls are rate-limited
 client side and retried with backoff on 429, 5xx and timeouts, honouring the delay the provider asks for.
 
+After the documents, the pipeline lists cases that look like the same case across documents in
+`out/duplicates.json` (confirmed by one model call per candidate pair). `./run-pipeline.sh --duplicates-only` re-runs
+only that step.
+
 ## Provider and model
 
 The provider sits behind the `LlmProvider` interface; switching is configuration only. Two adapters exist:
