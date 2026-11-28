@@ -229,6 +229,20 @@ Not done from that review: keyboard shortcuts for next and previous field, click
 field (both are the keyboard stretch item), per-document risk counts in the list, and marking the suspect passage
 itself in the text.
 
+## Review actions (stretch)
+
+Each field row has Accept, Reject and Edit, plus Undo once decided. They call
+`PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}`.
+- **Storage.** Decisions are stored per document in `review/<DOC_ID>.json` with a timestamp, outside `out/`, so
+  replay stays reproducible. The files are git-ignored, so trying the UI never changes the submission.
+- **Validation.** An edit is checked against the catalog with the same validator the pipeline uses; a refused edit
+  stays open in the editor with the reason (for example "above max 120").
+- **Errors.** An unknown document, case or catalog field is a 404.
+- **Edited values look different.** The row is tinted, carries an "Edited" marker, and shows the model's own answer
+  underneath ("Model: …", or "conflicting values").
+- **Accepted and rejected fields** are marked with a tick or a cross, and a rejected value is struck through.
+- **Progress.** The document list shows a bar per document: reviewed catalog fields out of fields × cases.
+
 ## How it works
 
 For each document, the pipeline:
@@ -394,8 +408,8 @@ highlighted text.
 
 ## What is missing
 
-- **Stretch items not done:** review actions, click-to-select with keyboard navigation, and duplicate detection
-  (S01 and S02 are the pair; see above). The stretch documents are done.
+- **Stretch items not done:** click-to-select with keyboard navigation, and duplicate detection (S01 and S02 are
+  the pair; see above). The stretch documents and review actions are done.
 - **The UI is read-only.** Controls are typed so editing can be added without a redesign, but nothing is saved.
 - **No screen recording.**
 - **The build needs a full JDK.** On a machine whose default `java` is a runtime without `javac`, set `JAVA_HOME`

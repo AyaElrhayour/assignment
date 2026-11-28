@@ -9,7 +9,10 @@ API, and shows them in a React review screen. Everything is driven by `catalog/f
 ./start.sh
 ```
 
-Then open <http://localhost:5173>. The script builds the backend if needed, installs the UI dependencies on first
+Then open <http://localhost:5173>. Each field can be accepted, rejected or edited; decisions are stored in
+`review/<DOC_ID>.json` (git-ignored, outside `out/`, so replay is unaffected) through
+`PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` with `{"action": "accept"|"reject"|"edit"|"clear",
+"value"?: ...}`. An edited value is checked against the catalog first. The script builds the backend if needed, installs the UI dependencies on first
 run, starts the API on port 8080 (serving the committed `out/` and `documents/`) and the UI dev server. Ctrl-C stops
 both.
 

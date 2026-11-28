@@ -355,7 +355,7 @@ Rounds (for `NOTES.md`; answered docs D01, D02, D03, D05; replay reproduced `out
 ### Task 19 (stretch): Review actions
 
 **Interfaces:** `PATCH /api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` body `{ "action": "accept"|"reject"|"edit", "value"?: any }` → updated review entry; review state in `review/<docId>.json` (outside `out/`, so replay is unaffected; `review/` committed with a `.gitkeep`); `edit` validated with `ValueValidator` (400 with the reason on failure); unknown fieldId (not in catalog) → 404. `GET /api/documents/{id}` adds `"review": {"<caseIndex>": {"<fieldId>": {action, value?, at}}}`.
-- [ ] Tests: accept/reject/edit round-trip; invalid edit → 400 with reason; replay output unaffected. UI: accept/reject/edit buttons on each row, edited values visually distinct ("edited" badge + reviewer value), progress bar per document in the list. Commit and push per layer.
+- [x] Tests: accept/reject/edit round-trip; invalid edit → 400 with reason; replay output unaffected. UI: accept/reject/edit buttons on each row, edited values visually distinct ("edited" badge + reviewer value), progress bar per document in the list. Commit and push per layer.
 
 ### Task 20 (stretch): Click-to-select and keyboard
 
